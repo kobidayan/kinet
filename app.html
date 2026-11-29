@@ -168,6 +168,12 @@ if(l==="en"){var h=document.documentElement;h.setAttribute("lang","en");h.setAtt
   @media(max-width:520px){.ingrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
   .view{background:var(--panel2);border-radius:12px;padding:2px 14px}
   .sv{padding:11px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.7}.sv:last-child{border-bottom:none}
+  .trr{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}.trr:last-child{border-bottom:none}
+  .trr .tn{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+  .trr .tl{font-variant-numeric:tabular-nums;font-weight:800;direction:ltr}
+  .trr .btn{width:auto;min-height:40px;padding:0 14px;margin:0}
+  .trr.on .tn::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-inline-end:7px;vertical-align:middle}
+  .trh{font-size:13px;font-weight:700;color:var(--dim);margin:8px 0 2px}
   .sv .meta{font-size:13px;color:var(--dim)}
   .sched{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
   .daychips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
@@ -493,6 +499,8 @@ input[type=range]{direction:ltr}
     <div class="gmrow" id="gmrow" style="display:none"><span style="font-weight:700;white-space:nowrap">עוצמה כללית</span>
       <input type="range" id="gm" min="0" max="100" step="1" value="100" oninput="gmInput(this.value)" onchange="gmSend(this.value)" aria-label="עוצמה כללית באחוזים"><b id="gmv">--</b></div>
   </div>
+  <!-- v2.84: טיימרים וממסרים -->
+  <div class="card" id="trcard" style="display:none"><h2>טיימרים וממסרים</h2><div id="trbox"></div></div>
   <!-- v2.62: התוכנית הבאה בלוח הזמנים -->
   <div class="card" id="nextCard" style="display:none"><div class="nxc" id="nxc">
     <div class="nxt" id="nxTime">--</div>
@@ -535,7 +543,7 @@ input[type=range]{direction:ltr}
       <button class="mini" onclick="refreshScenes()">↻ רענן</button>
       <button class="mini" id="scdelbtn" onclick="scDelMode()" style="display:none">מחיקה</button>
     </h2>
-    <div class="scdelnote" id="scdelnote" style="display:none">מצב מחיקה: לוחצים על תרחיש, ואז לוחצים עליו שוב כדי למחוק. <a href="#" onclick="scDelMode();return false">סיום</a> <span class="notr" style="display:block;opacity:.8;font-size:12px;margin-top:2px" dir="ltr">app v2.83</span></div>
+    <div class="scdelnote" id="scdelnote" style="display:none">מצב מחיקה: לוחצים על תרחיש, ואז לוחצים עליו שוב כדי למחוק. <a href="#" onclick="scDelMode();return false">סיום</a> <span class="notr" style="display:block;opacity:.8;font-size:12px;margin-top:2px" dir="ltr">app v2.84</span></div>
     <div class="durs" id="durs" style="display:none"><span>להדליק:</span><button type="button" data-m="0" class="on" onclick="setDur(0)">עד שמשנים</button><button type="button" data-m="60" onclick="setDur(60)">לשעה</button><button type="button" data-m="120" onclick="setDur(120)">לשעתיים</button><button type="button" data-m="240" onclick="setDur(240)">ל-4 שעות</button></div>
     <div class="scenes" id="scenes"><div class="empty">מתחבר…</div></div>
     <div class="simpleBar"><button class="btn gray" onclick="stopPlay()">עצור</button><button class="btn rec" onclick="allOff()">כבה הכול</button></div>
@@ -642,7 +650,7 @@ input[type=range]{direction:ltr}
     </h2>
     <div class="banner w" id="inlock" style="display:none">כניסת הנעילה סגורה — שאר הכניסות לא פועלות (חוץ מעקיפה)</div>
     <div class="ingrid" id="ingrid"><div class="empty" style="grid-column:1/-1">ממתין לנתונים מהלוח…</div></div>
-    <div class="note">העיגול מראה את מצב המגע בזמן אמת: ירוק = פעיל, לבן = רגיל, מקווקו = לא מוגדר. <b>A</b> ו-<b>B</b> מריצים את הפעולות של הכניסה כאילו נלחצה. ההגדרות עצמן — בממשק של הלוח (הגדרות › כניסות מגע).</div>
+    <div class="note">העיגול מראה את מצב המגע בזמן אמת: ירוק = פעיל (בממסר: דולק), לבן = רגיל, מקווקו = לא מוגדר. <b>A</b> ו-<b>B</b> מריצים את הפעולות של הכניסה כאילו נלחצה; במגע שהוגדר כממסר — <b>הדלק</b> ו-<b>כבה</b>. ההגדרות עצמן — בממשק של הלוח (הגדרות › כניסות מגע).</div>
   </div>
 </section>
 
@@ -894,6 +902,7 @@ Object.assign(I18N,{"▦ גופים":"▦ Fixtures","שנה הגדרה":"Change 
  "אדום":"Red","כתום":"Orange","ענבר":"Amber","צהוב":"Yellow","ירוק":"Green","טורקיז":"Turquoise","תכלת":"Sky blue","כחול":"Blue","סגול":"Purple","מג׳נטה":"Magenta","לבן חם":"Warm white","לבן":"White",
  "יותר מדי שמות — קצר אותם (ההגדרה לא נשמרה)":"Too many names — shorten them (setup not saved)","הלוח לא שמר את הגדרת הגופים":"The board did not save the fixture setup","צריך קושחה v2.77 ומעלה":"needs firmware v2.77 or later","צריך קושחה v2.78 ומעלה":"needs firmware v2.78 or later"});
 Object.assign(I18N,{"עורך ערוצים": "Channel editor", "סלידרים": "Sliders", "הפעל": "Turn on", "הפעל מהמצב הנוכחי": "Start from current output", "צא מהעורך": "Exit editor", "פעיל — התאורה לפי הסלידרים": "Active — lighting follows the sliders", "כבוי": "Off", "יוניברס": "Universe", "שמות לסלידרים": "Slider names", "מספרים": "Numbers", "דימר + RGB": "Dimmer + RGB", "דימר + RGBW": "Dimmer + RGBW", "מותאם…": "Custom…", "התבנית": "Pattern", "הגוף הראשון בערוץ": "First fixture at channel", "צבע לכל הגופים בעמוד": "Color for all fixtures on this page", "החל": "Apply", "העמוד ל-0": "Page to 0", "העמוד מלא": "Page full", "מלא": "Full", "שם התרחיש": "Scene name", "שמור כתרחיש": "Save as scene", "פתח תרחיש לעריכה": "Open scene for editing", "פתח": "Open", "— בחר תרחיש —": "— choose scene —", "נקה את היוניברס הזה": "Clear this universe", "נקה הכול": "Clear all", "התרחיש נשמר עם כל היוניברסים שיש בהם ערכים.": "The scene is saved with every universe that has values.", "עוד אין ערכים": "No values yet", "יוניברסים בתרחיש:": "Universes in scene:", "ביציאה חוזרים לקונסולה": "On exit: back to the console", "כשהעורך פעיל, הגופים מגיבים מיד לסלידרים, והקונסולה ותרחישים מושתקים. ביציאה חוזרים למה שרץ קודם. אחרי 10 דקות בלי פעילות העורך נסגר לבד.": "While the editor is on, fixtures follow the sliders at once and the console and scenes are muted. On exit, whatever ran before comes back. After 10 idle minutes the editor closes by itself.", "512 ערוצים לכל יוניברס — מכוונים בסלידרים, רואים מיד על הגופים, ושומרים כתרחיש.": "512 channels per universe — set them with sliders, see it live on the fixtures, and save as a scene."});
+Object.assign(I18N,{"טיימרים וממסרים": "Timers and relays", "טיימרים": "Timers", "ממסרים": "Relays", "טיימר": "Timer", "ממסר": "Relay", "▶ הפעל": "▶ Start", "⏹ עצור": "⏹ Stop", "הפעלה נשלחה:": "Start sent:", "עצירה נשלחה:": "Stop sent:", "(בחר טיימר)": "(choose a timer)", "(בחר ממסר)": "(choose a relay)", "(לא קיים)": "(missing)", "הפעל את הטיימר": "Start the timer", "החלף": "Toggle", "פולס": "Pulse", "· הדלקה נשלחה": "· turn-on sent", "· כיבוי נשלח": "· turn-off sent"});   // v2.84
 var tr=(function(){
  if(LANG!=='en')return function(s){return s;};
  var HEB=/[֐-׿]/,L='א-ת',cache={},keys=Object.keys(I18N).sort(function(a,b){return b.length-a.length;});
@@ -1557,6 +1566,7 @@ function updateStatus(d){
   lastStat=d;
   try{renderGmOv(d);}catch(e){}
   try{renderNcl();}catch(e){}
+  try{renderTr(d);}catch(e){}   // v2.84
   curMode=d.mode||''; curPlay=d.play||'';
   var sb=$('statbig');
   if(d.ed===true){                                     // v2.77: עורך ערוצים — לא "הגשר מריץ" בדיקה
@@ -1707,16 +1717,55 @@ function renderInputs(d){
   if(pendingInEn!==null && (d.inen?1:0)==pendingInEn){pendingInEn=null;}
   if(pendingInEn===null) $('inEn').checked=!!d.inen;
   $('inlock').style.display=d.inlk?'':'none';
-  if(!g.querySelector('.intile')){var h='';
-    for(var i=0;i<8;i++)h+='<div class="intile"><span class="ind" id="ind'+i+'">'+(i+1)+'</span><div class="ab">'
-      +'<button class="btn sm" id="ia'+i+'" onclick="inFire('+i+',\'A\')" aria-label="הפעל פעולה A של מגע '+(i+1)+'">A</button>'
-      +'<button class="btn sm" id="ib'+i+'" onclick="inFire('+i+',\'B\')" aria-label="הפעל פעולה B של מגע '+(i+1)+'">B</button></div></div>';
+  var km=d.inm||'';                                   // v2.84: 'r' = ממסר (יציאה)
+  if(!g.querySelector('.intile')||g.dataset.km!==km){var h='';g.dataset.km=km;
+    for(var i=0;i<8;i++){var rl=km.charAt(i)==='r';
+      h+='<div class="intile"><span class="ind" id="ind'+i+'">'+(i+1)+'</span>'+(rl?'<span style="font-size:12px;font-weight:700;color:var(--dim)">ממסר</span>':'')+'<div class="ab">'
+      +(rl?'<button class="btn sm" id="ia'+i+'" onclick="rlFire('+(i+1)+',1)" aria-label="הדלק ממסר '+(i+1)+'">הדלק</button>'
+          +'<button class="btn sm" id="ib'+i+'" onclick="rlFire('+(i+1)+',0)" aria-label="כבה ממסר '+(i+1)+'">כבה</button>'
+         :'<button class="btn sm" id="ia'+i+'" onclick="inFire('+i+',\'A\')" aria-label="הפעל פעולה A של מגע '+(i+1)+'">A</button>'
+          +'<button class="btn sm" id="ib'+i+'" onclick="inFire('+i+',\'B\')" aria-label="הפעל פעולה B של מגע '+(i+1)+'">B</button>')+'</div></div>';}
     g.innerHTML=h;}
   for(var k=0;k<8;k++){var s=d.inps[k]||'-';
     $('ind'+k).className='ind '+(s=='1'?'on':s=='0'?'idle':'off');
     $('ia'+k).disabled=$('ib'+k).disabled=(s=='-');}
 }
+function rlFire(n,on){if(pub('RELAY '+n+(on?' ON':' OFF')))toast('ממסר '+n+(on?' · הדלקה נשלחה':' · כיבוי נשלח'));}
 function inFire(i,w){ if(pub('INPUT '+(i+1)+' '+w))toast('מגע '+(i+1)+' · פעולה '+w+' נשלחה'); }
+
+// ----- v2.84: טיימרים וממסרים (tml / rly בסטטוס) -----
+var TRAT=0,TRKEY='';
+function trLeft(t){if(t[1]<0)return -1;return Math.max(0,t[1]-Math.floor((Date.now()-TRAT)/1000));}
+function trDur(s){s=+s||0;if(s>=3600&&s%3600==0)return (s/3600)+' ש׳';if(s>=60&&s%60==0)return (s/60)+' דק׳';return s+' שנ׳';}
+function renderTr(d){var c=$('trcard');if(!c)return;var tl=d.tml||[],rl=d.rly||[];TRAT=Date.now();
+  if(!tl.length&&!rl.length){c.style.display='none';TRKEY='';return;}c.style.display='';
+  var k=JSON.stringify([tl.map(function(t){return [t[0],t[1]>=0,t[2]];}),rl.map(function(r){return [r[0],r[1],r[2],r[3]>0];})]);
+  if(k===TRKEY){trTick();return;}TRKEY=k;var h='';
+  if(tl.length){h+='<div class="trh">טיימרים</div>';tl.forEach(function(t,i){var run=t[1]>=0;
+    h+='<div class="trr'+(run?' on':'')+'"><span class="tn notr">'+esc(t[0])+'</span>'
+     +(run?'<span class="tl" id="trl'+i+'">'+mmss(trLeft(t))+'</span><button class="btn gray" data-n="'+esc(t[0])+'" onclick="trGo(this.dataset.n,0)">⏹ עצור</button>'
+          :'<span style="color:var(--dim);font-size:13px">'+trDur(t[2])+'</span><button class="btn accent" data-n="'+esc(t[0])+'" onclick="trGo(this.dataset.n,1)">▶ הפעל</button>')+'</div>';});}
+  if(rl.length){h+='<div class="trh">ממסרים</div>';rl.forEach(function(r){var on=!!r[2];
+    h+='<div class="trr'+(on?' on':'')+'"><span class="tn notr">'+esc(r[1]||('ממסר '+r[0]))+'</span>'
+     +'<span style="color:var(--dim);font-size:13px" id="trr'+r[0]+'">'+(r[3]>0?mmss(r[3]):'')+'</span>'
+     +'<button class="btn '+(on?'accent':'gray')+'" aria-pressed="'+(on?'true':'false')+'" onclick="rlFire('+r[0]+','+(on?0:1)+')">'+(on?'דולק':'כבוי')+'</button></div>';});}
+  $('trbox').innerHTML=h;}
+function trTick(){var d=lastStat;if(!d||!d.tml)return;
+  d.tml.forEach(function(t,i){var e=$('trl'+i);if(e&&t[1]>=0)e.textContent=mmss(trLeft(t));});
+  (d.rly||[]).forEach(function(r){var e=$('trr'+r[0]);if(e&&r[3]>0)e.textContent=mmss(Math.max(0,r[3]-Math.floor((Date.now()-TRAT)/1000)));});}
+setInterval(function(){if(document.visibilityState==='visible')trTick();},1000);
+function trGo(n,start){if(pub((start?'TIMER START ':'TIMER STOP ')+n))toast((start?'הפעלה נשלחה: ':'עצירה נשלחה: ')+n);}
+function tmlList(){return ((lastStat&&lastStat.tml)||[]).map(function(t){return t[0];});}
+function tmOptionsHtml(sel){var o='<option value="">(בחר טיימר)</option>',l=tmlList();
+  l.forEach(function(n){o+='<option class="notr" value="'+esc(n)+'"'+(n===sel?' selected':'')+'>'+esc(n)+'</option>';});
+  if(sel&&l.indexOf(sel)<0)o+='<option value="'+esc(sel)+'" selected>'+esc(sel)+' (לא קיים)</option>';return o;}
+function rlTxt(s){var m=String(s||'').match(/^(\S+) (ON|OFF|TOGGLE|PULSE)/i);if(!m)return String(s||'?');var n=m[1],nm='';
+  ((lastStat&&lastStat.rly)||[]).forEach(function(r){if(String(r[0])===n)nm=r[1];});
+  return ({ON:'הדלק',OFF:'כבה',TOGGLE:'החלף',PULSE:'פולס'}[m[2].toUpperCase()])+' ממסר '+n+(nm?' ('+nm+')':'');}
+function rlOptionsHtml(sel){var o='<option value="">(בחר ממסר)</option>',has=false;
+  ((lastStat&&lastStat.rly)||[]).forEach(function(r){[['ON','הדלק'],['OFF','כבה'],['TOGGLE','החלף']].forEach(function(x){var v=r[0]+' '+x[0];if(v===sel)has=true;
+    o+='<option value="'+esc(v)+'"'+(v===sel?' selected':'')+'>'+esc(x[1]+' — ממסר '+r[0]+(r[1]?' ('+r[1]+')':''))+'</option>';});});
+  if(sel&&!has)o+='<option value="'+esc(sel)+'" selected>'+esc(rlTxt(sel))+'</option>';return o;}
 function setInEn(){var on=$('inEn').checked?1:0;
   if(pub('INPUTS EN '+on)){pendingInEn=on;pendingInEnAt=Date.now();toast(on?'מפעיל כניסות…':'מכבה כניסות…');}
   else $('inEn').checked=!on;}
@@ -1752,7 +1801,7 @@ function renderSchedView(){
   if(lastStat && lastStat.synced===0) h+='<div class="sv warn">⚠ לשעון של הלוח אין זמן — שום אירוע לא ירוץ</div>';
   var el=Math.floor((Date.now()-schedAt)/60000);
   schedData.forEach(function(e,i){
-    var act=(e.a==1)?('הדלק <b>'+esc(e.s||'(ללא תרחיש)')+'</b>'):(e.a==2)?('נגן את הרשימה <b>'+esc(e.s||'?')+'</b>'):(e.a==3)?('שלח את הפקודה <b>'+esc(e.s||'?')+'</b>'):'<b>כבה הכול</b>';
+    var act=(e.a==1)?('הדלק <b>'+esc(e.s||'(ללא תרחיש)')+'</b>'):(e.a==2)?('נגן את הרשימה <b>'+esc(e.s||'?')+'</b>'):(e.a==3)?('שלח את הפקודה <b>'+esc(e.s||'?')+'</b>'):(e.a==4)?('הפעל את הטיימר <b>'+esc(e.s||'?')+'</b>'):(e.a==5)?('<b>'+esc(rlTxt(e.s))+'</b>'):'<b>כבה הכול</b>';
     h+='<div class="sv"><span class="pill o">#'+(i+1)+'</span> '+daysTxt(e.d)+' · '+trigTxt(e)+' → '+act;
     if(e.a==2 && PLL.length && !PLL.some(function(p){return p[0]===e.s;})) h+='<br><span class="warn">⚠ הרשימה לא קיימת בלוח</span>';
     if(e.a==1 && !e.s) h+='<br><span class="warn">⚠ לא נבחר תרחיש</span>';
@@ -1787,6 +1836,8 @@ function schedRowHtml(t,m,a,d,s){
         +'<option value="1"'+(a==1?' selected':'')+'>הדלק תרחיש</option>'
         +'<option value="2"'+(a==2?' selected':'')+'>רשימת ניגון</option>'
         +'<option value="3"'+(a==3?' selected':'')+'>פקודת רשת</option>'
+        +'<option value="4"'+(a==4?' selected':'')+'>טיימר</option>'
+        +'<option value="5"'+(a==5?' selected':'')+'>ממסר</option>'
         +'<option value="0"'+(a==0?' selected':'')+'>כבה הכול</option></select></div>'
       +'<div class="scenewrap"'+(a==0?' style="display:none"':'')+'><label class="swl">'+selLabelFor(a)+'</label>'
         +'<select class="sscene">'+selOptsFor(a,s)+'</select></div>'
@@ -1831,8 +1882,8 @@ function ncGo(n){if(pub('NET '+n))toast('נשלח: '+n);}
 function ncOptionsHtml(sel){var o='<option value="">(בחר פקודה)</option>',l=nclList();
   l.forEach(function(n){o+='<option class="notr" value="'+esc(n)+'"'+(n===sel?' selected':'')+'>'+esc(n)+'</option>';});
   if(sel&&l.indexOf(sel)<0)o+='<option value="'+esc(sel)+'" selected>'+esc(sel)+' (לא קיימת)</option>';return o;}
-function selOptsFor(a,s){return a==2?plOptionsHtml(s):a==3?ncOptionsHtml(s):sceneOptionsHtml(s);}
-function selLabelFor(a){return a==2?'רשימה':a==3?'פקודה':'תרחיש';}
+function selOptsFor(a,s){return a==2?plOptionsHtml(s):a==3?ncOptionsHtml(s):a==4?tmOptionsHtml(s):a==5?rlOptionsHtml(s):sceneOptionsHtml(s);}
+function selLabelFor(a){return a==2?'רשימה':a==3?'פקודה':a==4?'טיימר':a==5?'ממסר':'תרחיש';}
 function schedAdd(){$('schedbody').insertAdjacentHTML('beforeend',schedRowHtml(0,480,1,127,''));markDirty();}
 function fillEditor(){
   var b=$('schedbody');b.innerHTML='';
