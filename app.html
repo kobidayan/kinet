@@ -174,6 +174,18 @@ if(l==="en"){var h=document.documentElement;h.setAttribute("lang","en");h.setAtt
   .trr .btn{width:auto;min-height:40px;padding:0 14px;margin:0}
   .trr.on .tn::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-inline-end:7px;vertical-align:middle}
   .trh{font-size:13px;font-weight:700;color:var(--dim);margin:8px 0 2px}
+  /* v2.87: טיים קוד וכניסות מגע במסך "עכשיו" */
+  .tcbig{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(28px,9.5vw,56px);overflow:hidden;white-space:nowrap;font-weight:800;direction:ltr;text-align:center;letter-spacing:1px;
+    font-variant-numeric:tabular-nums;line-height:1;padding:14px 8px;border-radius:14px;background:#0f172a;color:#f8fafc;margin-top:6px}
+  .tcbig.stop{background:var(--panel2);color:var(--dim)}
+  .tcsub{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;margin-top:10px;font-size:14px;color:var(--dim)}
+  .tcsub b{color:var(--txt)}
+  .inA{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px}
+  .inA div{border:1px solid var(--line);border-radius:12px;padding:9px 11px;display:flex;flex-direction:column;gap:2px;min-width:0}
+  .inA i{font-style:normal;font-size:12px;color:var(--dim);font-weight:700}
+  .inA b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .inA span{font-size:13px;font-weight:700;color:var(--dim)}
+  .inA .on{border-color:var(--ok);background:var(--okbg)}.inA .on span{color:var(--ok)}.inA .na{opacity:.55}
   .sv .meta{font-size:13px;color:var(--dim)}
   .sched{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
   .daychips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
@@ -501,6 +513,9 @@ input[type=range]{direction:ltr}
   </div>
   <!-- v2.84: טיימרים וממסרים -->
   <div class="card" id="trcard" style="display:none"><h2>טיימרים וממסרים</h2><div id="trbox"></div></div>
+  <!-- v2.87: טיים קוד וכניסות מגע — משקפים את מה שקורה בלוח -->
+  <div class="card" id="tccardA" style="display:none"><h2>טיים קוד</h2><div class="tcbig stop" id="tcbig">--:--:--:--</div><div class="tcsub" id="tcsub"></div></div>
+  <div class="card" id="incardA" style="display:none"><h2>כניסות מגע</h2><div class="inA" id="inA"></div></div>
   <!-- v2.62: התוכנית הבאה בלוח הזמנים -->
   <div class="card" id="nextCard" style="display:none"><div class="nxc" id="nxc">
     <div class="nxt" id="nxTime">--</div>
@@ -543,7 +558,7 @@ input[type=range]{direction:ltr}
       <button class="mini" onclick="refreshScenes()">↻ רענן</button>
       <button class="mini" id="scdelbtn" onclick="scDelMode()" style="display:none">מחיקה</button>
     </h2>
-    <div class="scdelnote" id="scdelnote" style="display:none">מצב מחיקה: לוחצים על תרחיש, ואז לוחצים עליו שוב כדי למחוק. <a href="#" onclick="scDelMode();return false">סיום</a> <span class="notr" style="display:block;opacity:.8;font-size:12px;margin-top:2px" dir="ltr">app v2.84</span></div>
+    <div class="scdelnote" id="scdelnote" style="display:none">מצב מחיקה: לוחצים על תרחיש, ואז לוחצים עליו שוב כדי למחוק. <a href="#" onclick="scDelMode();return false">סיום</a> <span class="notr" style="display:block;opacity:.8;font-size:12px;margin-top:2px" dir="ltr">app v2.87</span></div>
     <div class="durs" id="durs" style="display:none"><span>להדליק:</span><button type="button" data-m="0" class="on" onclick="setDur(0)">עד שמשנים</button><button type="button" data-m="60" onclick="setDur(60)">לשעה</button><button type="button" data-m="120" onclick="setDur(120)">לשעתיים</button><button type="button" data-m="240" onclick="setDur(240)">ל-4 שעות</button></div>
     <div class="scenes" id="scenes"><div class="empty">מתחבר…</div></div>
     <div class="simpleBar"><button class="btn gray" onclick="stopPlay()">עצור</button><button class="btn rec" onclick="allOff()">כבה הכול</button></div>
@@ -902,6 +917,7 @@ Object.assign(I18N,{"▦ גופים":"▦ Fixtures","שנה הגדרה":"Change 
  "אדום":"Red","כתום":"Orange","ענבר":"Amber","צהוב":"Yellow","ירוק":"Green","טורקיז":"Turquoise","תכלת":"Sky blue","כחול":"Blue","סגול":"Purple","מג׳נטה":"Magenta","לבן חם":"Warm white","לבן":"White",
  "יותר מדי שמות — קצר אותם (ההגדרה לא נשמרה)":"Too many names — shorten them (setup not saved)","הלוח לא שמר את הגדרת הגופים":"The board did not save the fixture setup","צריך קושחה v2.77 ומעלה":"needs firmware v2.77 or later","צריך קושחה v2.78 ומעלה":"needs firmware v2.78 or later"});
 Object.assign(I18N,{"עורך ערוצים": "Channel editor", "סלידרים": "Sliders", "הפעל": "Turn on", "הפעל מהמצב הנוכחי": "Start from current output", "צא מהעורך": "Exit editor", "פעיל — התאורה לפי הסלידרים": "Active — lighting follows the sliders", "כבוי": "Off", "יוניברס": "Universe", "שמות לסלידרים": "Slider names", "מספרים": "Numbers", "דימר + RGB": "Dimmer + RGB", "דימר + RGBW": "Dimmer + RGBW", "מותאם…": "Custom…", "התבנית": "Pattern", "הגוף הראשון בערוץ": "First fixture at channel", "צבע לכל הגופים בעמוד": "Color for all fixtures on this page", "החל": "Apply", "העמוד ל-0": "Page to 0", "העמוד מלא": "Page full", "מלא": "Full", "שם התרחיש": "Scene name", "שמור כתרחיש": "Save as scene", "פתח תרחיש לעריכה": "Open scene for editing", "פתח": "Open", "— בחר תרחיש —": "— choose scene —", "נקה את היוניברס הזה": "Clear this universe", "נקה הכול": "Clear all", "התרחיש נשמר עם כל היוניברסים שיש בהם ערכים.": "The scene is saved with every universe that has values.", "עוד אין ערכים": "No values yet", "יוניברסים בתרחיש:": "Universes in scene:", "ביציאה חוזרים לקונסולה": "On exit: back to the console", "כשהעורך פעיל, הגופים מגיבים מיד לסלידרים, והקונסולה ותרחישים מושתקים. ביציאה חוזרים למה שרץ קודם. אחרי 10 דקות בלי פעילות העורך נסגר לבד.": "While the editor is on, fixtures follow the sliders at once and the console and scenes are muted. On exit, whatever ran before comes back. After 10 idle minutes the editor closes by itself.", "512 ערוצים לכל יוניברס — מכוונים בסלידרים, רואים מיד על הגופים, ושומרים כתרחיש.": "512 channels per universe — set them with sliders, see it live on the fixtures, and save as a scene."});
+Object.assign(I18N,{"טיים קוד":"Timecode","ממתין לטיים קוד":"Waiting for timecode","נעצר":"Stopped","רץ":"Running","קיו":"Cue","הכניסות כבויות":"Inputs are off","● פעיל":"● Active","רגיל":"Normal","לא מחובר":"Not connected","מגע":"Contact"});   // v2.87
 Object.assign(I18N,{"טיימרים וממסרים": "Timers and relays", "טיימרים": "Timers", "ממסרים": "Relays", "טיימר": "Timer", "ממסר": "Relay", "▶ הפעל": "▶ Start", "⏹ עצור": "⏹ Stop", "הפעלה נשלחה:": "Start sent:", "עצירה נשלחה:": "Stop sent:", "(בחר טיימר)": "(choose a timer)", "(בחר ממסר)": "(choose a relay)", "(לא קיים)": "(missing)", "הפעל את הטיימר": "Start the timer", "החלף": "Toggle", "פולס": "Pulse", "· הדלקה נשלחה": "· turn-on sent", "· כיבוי נשלח": "· turn-off sent"});   // v2.84
 var tr=(function(){
  if(LANG!=='en')return function(s){return s;};
@@ -1567,6 +1583,7 @@ function updateStatus(d){
   try{renderGmOv(d);}catch(e){}
   try{renderNcl();}catch(e){}
   try{renderTr(d);}catch(e){}   // v2.84
+  try{renderTcA(d);renderInA(d);}catch(e){}   // v2.87
   curMode=d.mode||''; curPlay=d.play||'';
   var sb=$('statbig');
   if(d.ed===true){                                     // v2.77: עורך ערוצים — לא "הגשר מריץ" בדיקה
@@ -1732,6 +1749,30 @@ function renderInputs(d){
 }
 function rlFire(n,on){if(pub('RELAY '+n+(on?' ON':' OFF')))toast('ממסר '+n+(on?' · הדלקה נשלחה':' · כיבוי נשלח'));}
 function inFire(i,w){ if(pub('INPUT '+(i+1)+' '+w))toast('מגע '+(i+1)+' · פעולה '+w+' נשלחה'); }
+
+// ----- v2.87: טיים קוד (tcr / tct) וכניסות מגע (inps / inm / inn) במסך "עכשיו" -----
+// הלוח מפרסם את הטיים קוד רק כשמשהו משתנה (רץ/נעצר/קיו) — השעון ממשיך לספור כאן לבד מהערך האחרון.
+var TCB={p:null,at:0,run:false,fps:25};
+function tcParse(t){var m=String(t||'').match(/^(\d+):(\d+):(\d+):(\d+)$/);return m?[+m[1],+m[2],+m[3],+m[4]]:null;}
+function renderTcA(d){var c=$('tccardA');if(!c)return;var r=d.tcr;
+  if(!r){c.style.display='none';TCB.p=null;return;}c.style.display='';
+  var f=String(r[3]||'25'),fps=f=='24'?24:f=='25'?25:30;TCB={p:tcParse(d.tct),at:Date.now(),run:!!(r[0]&&r[1]),fps:fps};
+  var h=r[1]?(r[0]?'<span><b>רץ</b> · '+(r[1]==1?'Art-Net':'MIDI')+' · '+esc(f)+' fps</span>':'<span><b>נעצר</b></span>'):'<span>ממתין לטיים קוד</span>';
+  if(r[2]>=0)h+='<span>קיו <b>'+(r[2]+1)+'</b></span>';
+  $('tcsub').innerHTML=h;tcTickA();}
+function tcTickA(){var e=$('tcbig');if(!e)return;var p=TCB.p;
+  if(!p){e.textContent='--:--:--:--';e.className='tcbig stop';return;}
+  var ms=((p[0]*60+p[1])*60+p[2])*1000+Math.round(p[3]*1000/TCB.fps);if(TCB.run)ms+=Date.now()-TCB.at;
+  var fr=Math.floor((ms%1000)*TCB.fps/1000),s=Math.floor(ms/1000),z=function(x){return (x<10?'0':'')+x;};
+  e.textContent=z(Math.floor(s/3600)%24)+':'+z(Math.floor(s/60)%60)+':'+z(s%60)+':'+z(fr);e.className='tcbig'+(TCB.run?'':' stop');}
+setInterval(function(){if(TCB.run&&document.visibilityState==='visible')tcTickA();},100);
+var INAK='';
+function renderInA(d){var c=$('incardA');if(!c)return;var km=d.inm||'',ps=d.inps||'',nn=d.inn||[],ids=[];
+  for(var i=0;i<km.length;i++)if(km.charAt(i)=='i')ids.push(i);
+  if(!ids.length){c.style.display='none';INAK='';return;}c.style.display='';
+  var k=JSON.stringify([ids,ps,nn,d.inen,d.inlk]);if(k===INAK)return;INAK=k;
+  $('inA').innerHTML=(!d.inen?'<div class="na" style="grid-column:1/-1"><span>הכניסות כבויות</span></div>':'')
+   +ids.map(function(i){var s=ps.charAt(i);return '<div class="'+(s=='1'?'on':s=='-'?'na':'')+'"><i>מגע '+(i+1)+'</i><b class="notr">'+esc(nn[i]||('מגע '+(i+1)))+'</b><span>'+(s=='1'?'● פעיל':s=='0'?'רגיל':'לא מחובר')+'</span></div>';}).join('');}
 
 // ----- v2.84: טיימרים וממסרים (tml / rly בסטטוס) -----
 var TRAT=0,TRKEY='';
