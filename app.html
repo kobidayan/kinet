@@ -2226,12 +2226,12 @@ function kaDraw(){var d=KA.d;if(!d)return;var S=d.s||[],F=d.f||[],busy=d.busy|0;
     +(ad?(kaIdIs(x[0],ad)?'<button class="btn gray" type="button" onclick="kaPub(\'IDOFF\',\'הזיהוי כובה\')">💡 כבה זיהוי</button>':'<button class="btn" type="button" onclick="kaPub(\'ID '+esc(x[0])+' '+ad+' '+KA.sst+'\',\'מהבהב דקה\')">💡 זהה</button>'):'')+'</div>':'')+'</div>';}).join('');}
 function kaIdIs(ip,ch){var d=KA.d;if(!d||!d.id)return false;var p=d.id.split('|');return p[0]==ip&&+p[1]==+ch;}
 function kaSetSup(){var d=KA.d;if(!d)return;var x=null;d.s.forEach(function(s){if(s[0]==KA.sel)x=s;});if(!x)return;
- var ip=($('kaip').value||'').trim(),nm=($('kanm').value||'').trim();
+ var ip=($('kaip').value||'').trim(),nm=($('kanm').value||'').trim(),chIp=ip&&ip!=x[0],chNm=nm&&nm!=x[2];
+ if(!chIp&&!chNm){toast('אין שינוי');return;}
  if(/[^\x20-\x7e]/.test(nm)){toast('שם רק באנגלית');return;}
  if(document.activeElement)document.activeElement.blur();KA.eip=null;KA.enm=null;
- var ok=false;if(ip&&ip!=x[0]){ok=pub('KU SETIP '+x[0]+' '+ip);if(ok)KA.sel=ip;try{localStorage.setItem('kaSel',KA.sel);}catch(e){}}
- if(nm&&nm!=x[2]){if(ok){setTimeout(function(){pub('KU NAME '+ip+' '+nm);},9000);toast('משנה IP, ואחר כך את השם…');return;}ok=pub('KU NAME '+x[0]+' '+nm);}
- if(ok)toast('שולח ל-Enabler…');else if(!(ip&&ip!=x[0])&&!(nm&&nm!=x[2]))toast('אין שינוי');}
+ if(pub('KU SET '+x[0]+' '+(chIp?ip:'-')+(chNm?' '+nm:''))){if(chIp){KA.sel=ip;try{localStorage.setItem('kaSel',ip);}catch(e){}}
+  toast(chIp?'משנה — ה-Enabler מתאתחל, עד חצי דקה…':'משנה שם…');}}
 function kaStep(id,dir){var e=$(id),v=(+e.value||1)+dir*(+KA.sst||1);e.value=Math.max(1,Math.min(512,v));}
 function kaSend(L,ok){KA.wrT=Date.now();var j=[];L.forEach(function(x){x[0].split(',').forEach(function(s){j.push(s+':'+x[1]);});KA.wr[x[0]]='נשלח…';});
  if(pub('KU ADDR '+j.join(',')))toast(ok);kaDraw();}
