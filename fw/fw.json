@@ -1,13 +1,13 @@
 {
-  "v": "v2.88",
+  "v": "v2.89",
   "notes": {
     "he": "• שיפורים ותיקונים",
     "en": "• Improvements and fixes"
   },
   "files": {
-    "ESP32-P4-ETH": "kinet_bridge_v2.88_eth.signed",
-    "ESP32-P4-NANO": "kinet_bridge_v2.88_nano.signed"
+    "ESP32-P4-ETH": "kinet_bridge_v2.89_eth.signed",
+    "ESP32-P4-NANO": "kinet_bridge_v2.89_nano.signed"
   },
-  "pub": 1796022677,
+  "pub": 1796045382,
   "hold": 24
 }
