@@ -691,6 +691,22 @@ input[type=range]{direction:ltr}
   <div id="rdevs"></div>
 </section>
 
+<section class="pane" id="p-ku" role="tabpanel" aria-label="יחידות KiNET">
+  <div class="card">
+    <h2>יחידות KiNET <button class="mini" type="button" onclick="kaGet(true)">↻ רענן</button></h2>
+    <div class="row" style="margin-top:0">
+      <button class="btn accent" id="kascan" onclick="kaPub('SCAN','מחפש Data Enablers וגופים…')">חפש יחידות וגופים</button>
+      <button class="btn" id="kastop" style="display:none" onclick="kaPub('STOP','עוצר…')">עצור</button>
+    </div>
+    <div class="note" id="kaph"></div>
+    <label for="kasel">Data Enabler לעבודה</label>
+    <select id="kasel" onchange="kaPick(this.value)"><option value="">— בחר —</option></select>
+    <div id="katop"></div>
+    <button class="btn gray" id="kaidoff" style="margin-top:10px;display:none" onclick="kaPub('IDOFF','הזיהוי כובה')">כבה זיהוי</button>
+  </div>
+  <div id="kafix"></div>
+</section>
+
 <section class="pane" id="p-sched" role="tabpanel" aria-label="לוח זמנים">
   <div class="card">
     <h2>לוח זמנים
@@ -1111,8 +1127,9 @@ function connect(){
     client=me;
     me.on('connect',function(){if(me!==client)return;setDot('ok','מחובר');if(BOFF===true)setDot('err','הלוח לא מקוון');
       authOnConnect();
-      me.subscribe([TP('online'),TP('log'),TP('scenes'),TP('status'),TP('alert'),TP('sched'),TP('rdm'),TP('pl'),TP('users'),TP('auth'),TP('look'),TP('ed')]);
+      me.subscribe([TP('online'),TP('log'),TP('scenes'),TP('status'),TP('alert'),TP('sched'),TP('rdm'),TP('ku'),TP('pl'),TP('users'),TP('auth'),TP('look'),TP('ed')]);
       if(UI.last=='rdm')rdmGet(false);
+      if(UI.last=='ku')kaGet(false);
       pushTime();
       refreshScenes();loadSched(false);renderDbg();});
     me.on('reconnect',function(){if(me===client)setDot('wait','מתחבר מחדש…')});
@@ -1571,6 +1588,7 @@ function onMsg(topic,payload){
   else if(topic===TP('alert')){ toast(msg); }
   else if(topic===TP('pl')){ try{PLL=JSON.parse(msg)||[];}catch(e){PLL=[];} renderPl(); refreshSceneSelects(); }
   else if(topic===TP('ed')){ try{var eo=JSON.parse(msg);if(EDW){var ef=EDW;EDW=null;ef(eo);}else EDX.data(eo);}catch(e){} }   // v2.72
+  else if(topic===TP('ku')){ try{KA.d=JSON.parse(msg);kaDraw();}catch(e){} }
   else if(topic===TP('rdm')){ try{RD.d=JSON.parse(msg);RD.at=Date.now();rdmDraw(false);}catch(e){} }
   else if(topic===TP('look')){ try{lkSet(JSON.parse(msg));if(scenesLoaded)renderScenes(scenes.join('\n'));}catch(e){} }   // v2.60.4
 }
@@ -1978,7 +1996,7 @@ function saveSchedEn(){
 
 
 var UI_KEY="kinetUiA",UI_DEF_ACC="gold",UI_DEF_HID=[];
-var UI_TABS=[{id:'now',n:'עכשיו'},{id:'scenes',n:'תרחישים'},{id:'test',n:'זיהוי גוף'},{id:'fix',n:'גוף אחרי גוף'},{id:'ed',n:'סלידרים'},{id:'rdm',n:'RDM'},{id:'inputs',n:'מגעים'},{id:'sched',n:'לוח זמנים'},{id:'out',n:'פרוטוקול'},{id:'clock',n:'שעון'},{id:'diag',n:'אבחון'},{id:'log',n:'יומן'},{id:'view',n:'תצוגה'}];
+var UI_TABS=[{id:'now',n:'עכשיו'},{id:'scenes',n:'תרחישים'},{id:'test',n:'זיהוי גוף'},{id:'fix',n:'גוף אחרי גוף'},{id:'ed',n:'סלידרים'},{id:'rdm',n:'RDM'},{id:'ku',n:'יחידות KiNET'},{id:'inputs',n:'מגעים'},{id:'sched',n:'לוח זמנים'},{id:'out',n:'פרוטוקול'},{id:'clock',n:'שעון'},{id:'diag',n:'אבחון'},{id:'log',n:'יומן'},{id:'view',n:'תצוגה'}];
 
 // ============================================================================
 //  ממשק: לשוניות בצד, ערכת צבעים, צליל לחיצה, בחירת לשוניות (נשמר בטלפון)
@@ -1996,6 +2014,7 @@ diag:'<path d="M3 12h4l2.5-6 5 12 2.5-6H21"/>',
  fix:'<rect x="3" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1" fill="currentColor"/><rect x="16" y="9.5" width="5" height="5" rx="1"/><path d="M5 19h14M15 16.5l3 2.5-3 2.5"/>',
  ed:'<path d="M6 4v16M12 4v16M18 4v16"/><rect x="4" y="13" width="4" height="3" rx="1"/><rect x="10" y="7" width="4" height="3" rx="1"/><rect x="16" y="15" width="4" height="3" rx="1"/>',
  rdm:'<rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 8V5M12 8V5M17 8V5M7 16v3M17 16v3"/><circle cx="12" cy="12" r="1.6"/>',
+ ku:'<rect x="3" y="3.5" width="18" height="6" rx="1.6"/><path d="M7 9.5v3M12 9.5v3M17 9.5v3"/><rect x="4.5" y="12.5" width="5" height="8" rx="1.2"/><rect x="9.5" y="12.5" width="5" height="8" rx="1.2"/><rect x="14.5" y="12.5" width="5" height="8" rx="1.2"/>',
  view:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/>'
 };
 function svgI(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[k]||'')+'</svg>';}
@@ -2118,7 +2137,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
  try{navigator.serviceWorker.register('sw.js').catch(function(){});
   navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.t==='updated'&&$('updBar'))$('updBar').style.display='flex';});}catch(e){}}
 
-function onTab(id){if(id=='ed'){var er=$('edroot');if(er){if(!er.firstChild)EDX.mount(er,EDA);else EDX.refresh();}}if(id=='diag')renderDbg();if(id=='rdm'&&client&&client.connected)rdmGet(false);}
+function onTab(id){if(id=='ed'){var er=$('edroot');if(er){if(!er.firstChild)EDX.mount(er,EDA);else EDX.refresh();}}if(id=='diag')renderDbg();if(id=='rdm'&&client&&client.connected)rdmGet(false);if(id=='ku'&&client&&client.connected)kaGet(false);}
 // ---------------- גוף אחרי גוף (לוח v2.42) ----------------
 // כבוי: החיצים רק מזיזים את המספר. אחרי "הדלק" — כל מעבר מדליק מיד את הגוף שהגיעו אליו, עד "כבה".
 var GF={u:0,n:1,z:4,c:[255,255,255,255],bl:1,t:0,edit:false,ct:null,on:false,ont:0};
@@ -2164,6 +2183,54 @@ function gfSync(d){if(!$('gfst'))return;if(GF.edit||Date.now()-GF.t<2000)return;
 
 // ---------------- RDM (לשונית לטכנאי) ----------------
 var RD={d:null,port:'',ed:{},at:0,pd:''};
+// ---------------- v2.93: יחידות KiNET (כמו RDM): גילוי Data Enablers, הגופים וכתובות ----------------
+var KA={d:null,sel:'',ss:1,sst:4,seg:4,wr:{}};
+try{KA.sel=localStorage.getItem('kaSel')||'';}catch(e){}
+function kaGet(manual){if(pub('KU GET'+(KA.sel?' '+KA.sel:''))&&manual)toast('מבקש נתונים מהלוח…');}
+setInterval(function(){if(UI.last=='ku'&&client&&client.connected&&!document.hidden)pubQ('KU GET'+(KA.sel?' '+KA.sel:''));},45000);
+function kaPub(c,ok){if(pub('KU '+c)&&ok)toast(ok);}
+function kaPick(ip){KA.sel=ip;try{localStorage.setItem('kaSel',ip);}catch(e){}KA.wr={};kaGet(false);kaDraw();}
+function kaModel(c){return c==13?'ColorGraze IntelliHue Powercore':c?('דגם '+c):'';}
+function kaGroups(fx){var L=fx.slice().sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0;}),G=[];
+ L.forEach(function(f){var g=G[G.length-1],p=g&&g[g.length-1];if(g&&g.length<KA.seg&&parseInt(f[0],16)==parseInt(p[0],16)+1)g.push(f);else G.push([f]);});return G;}
+function kaDraw(){var d=KA.d;if(!d)return;var S=d.s||[],F=d.f||[],busy=d.busy|0;
+ if(!busy&&KA.wrT&&Date.now()-KA.wrT>4000){KA.wr={};KA.wrT=0;}
+ var ph=d.ph||'';$('kaph').textContent=(busy?(busy==1?'מחפש… ':busy==3?'כותב כתובות… ':'עובד… '):'')+ph;
+ $('kascan').disabled=!!busy;$('kastop').style.display=busy?'':'none';$('kaidoff').style.display=d.id?'':'none';
+ var sel=$('kasel'),oh='<option value="">— בחר ('+S.length+' יחידות) —</option>'+S.map(function(x){return '<option value="'+esc(x[0])+'"'+(KA.sel==x[0]?' selected':'')+'>'+esc(x[0])+' · '+esc(x[2])+' · '+(x[6]&1?x[5]+' גופים':'לא עונה')+'</option>';}).join('');
+ if(sel._h!=oh){sel.innerHTML=oh;sel._h=oh;}
+ var si=-1;S.forEach(function(x,k){if(x[0]==KA.sel)si=k;});
+ var top=$('katop'),box=$('kafix');
+ if(!S.length){top.innerHTML='<div class="note">'+(busy?'מחפש…':'לחץ ״חפש יחידות וגופים״ — הלוח ימצא את ה-Data Enablers ואת הגופים שלהם.')+'</div>';box.innerHTML='';return;}
+ if(si<0){top.innerHTML='<div class="note">בחר Data Enabler כדי לראות את הגופים שלו ולתת להם כתובות.</div>';box.innerHTML='';return;}
+ var x=S[si],on=!!(x[6]&1),fx=F.filter(function(f){return f[1]==si;}),G=kaGroups(fx);
+ if(box.contains(document.activeElement)||top.contains(document.activeElement))return;   // לא מוחקים שדה שמקלידים בו
+ top.innerHTML=(on?'':'<div class="note"><span class="pill r">ה-Enabler הזה לא עונה</span></div>')
+  +'<div class="note">'+G.length+' גופים · '+fx.length+' מקטעים · מקטעים רצופים (ב-Graze: 4) הם גוף אחד וכתובת אחת.</div>'
+  +(on&&G.length?'<div class="grid2" style="margin-top:10px"><div><label for="kas">כתובות ברצף מ-</label><input type="number" id="kas" min="1" max="512" inputmode="numeric" value="'+KA.ss+'" oninput="KA.ss=this.value"></div>'
+   +'<div><label for="kast">קפיצה</label><input type="number" id="kast" min="0" max="512" inputmode="numeric" value="'+KA.sst+'" oninput="KA.sst=this.value"></div></div>'
+   +'<button class="btn gray" style="margin-top:10px" '+(busy?'disabled ':'')+'onclick="kaSeq()">החל על כל '+G.length+' הגופים</button>':'')
+  +(on?'<button class="btn gray" style="margin-top:10px" '+(busy?'disabled ':'')+'onclick="kaPub(\'READ '+esc(x[0])+'\',\'קורא כתובות…\')">קרא כתובות מחדש</button>':'');
+ if(!fx.length){box.innerHTML='<div class="card"><div class="note">'+(x[5]&&!fx.length?'טוען את הגופים…':'אין גופים ב-Enabler הזה.')+'</div></div>';return;}
+ box.innerHTML=G.map(function(g,gi){var f0=g[0],ad=f0[2],same=g.every(function(f){return f[2]==ad;}),miss=g.some(function(f){return (f[4]&3)==2;}),k=g.map(function(f){return f[0];}).join(',');
+  var sr=g.length>1?(f0[0]+'–'+g[g.length-1][0].slice(-2)+' ('+g.length+')'):f0[0],id='ka'+gi;
+  var pill=miss?'<span class="pill r">חסר מקטע</span>':!same?'<span class="pill o">כתובת לא אחידה</span>':KA.wr[k]?'<span class="pill d">'+esc(KA.wr[k])+'</span>':'<span class="pill g">'+(ad?'כתובת '+ad:'—')+'</span>';
+  return '<div class="card rdev"><div class="top"><div><b>גוף '+(gi+1)+'</b><div class="meta">'+esc(kaModel(f0[3]))+'</div><div class="meta"><span class="uid">'+esc(sr)+'</span></div></div>'+pill+'</div>'
+   +(on?'<label for="'+id+'">כתובת DMX</label><div class="addr"><button class="btn" type="button" onclick="kaStep(\''+id+'\',-1)" aria-label="פחות">−</button>'
+    +'<input type="number" inputmode="numeric" id="'+id+'" min="1" max="512" value="'+(ad||'')+'">'
+    +'<button class="btn" type="button" onclick="kaStep(\''+id+'\',1)" aria-label="יותר">+</button></div>'
+    +'<div class="row" style="margin-top:8px"><button class="btn accent" type="button" '+(busy?'disabled ':'')+'onclick="kaWr(\''+k+'\',\''+id+'\')">קבע כתובת</button>'
+    +(ad?'<button class="btn" type="button" onclick="kaPub(\'ID '+esc(x[0])+' '+ad+' '+KA.sst+'\',\'מהבהב דקה\')">💡 זהה</button>':'')+'</div>':'')+'</div>';}).join('');}
+function kaStep(id,dir){var e=$(id),v=(+e.value||1)+dir*(+KA.sst||1);e.value=Math.max(1,Math.min(512,v));}
+function kaSend(L,ok){KA.wrT=Date.now();var j=[];L.forEach(function(x){x[0].split(',').forEach(function(s){j.push(s+':'+x[1]);});KA.wr[x[0]]='נשלח…';});
+ if(pub('KU ADDR '+j.join(',')))toast(ok);kaDraw();}
+function kaWr(k,id){var v=parseInt($(id).value,10);if(!(v>=1&&v<=512)){toast('כתובת 1–512');return;}if(document.activeElement)document.activeElement.blur();kaSend([[k,v]],'כותב כתובת '+v+'…');}
+function kaSeq(){var d=KA.d;if(!d)return;var si=-1;d.s.forEach(function(x,k){if(x[0]==KA.sel)si=k;});if(si<0)return;
+ var G=kaGroups((d.f||[]).filter(function(f){return f[1]==si&&(f[4]&1);})),st=parseInt(KA.ss,10),step=parseInt(KA.sst,10);
+ if(!(st>=1&&st<=512)||!(step>=0&&step<=512)){toast('ערך לא תקין');return;}
+ var last=st+step*(G.length-1);if(last>512){toast('לא נכנס: הגוף האחרון יקבל '+last);return;}
+ if(document.activeElement)document.activeElement.blur();
+ kaSend(G.map(function(g,i){return [g.map(function(f){return f[0];}).join(','),st+step*i];}),'כותב '+G.length+' גופים…');}
 function rdmGet(manual){if(pub('RDM GET')&&manual)toast('מבקש נתונים מהלוח…');}
 setInterval(function(){if(UI.last=='rdm'&&client&&client.connected&&!document.hidden)pubQ('RDM GET');},45000);
 function rdmPub(c,ok){if(pub('RDM '+c)&&ok)toast(ok);}
@@ -2230,7 +2297,7 @@ function hmac16(key,msg){var k=u8(key),i;if(k.length>64)k=sha256(k);while(k.leng
  var ip=[],op=[];for(i=0;i<64;i++){ip.push(k[i]^0x36);op.push(k[i]^0x5c);}
  var h=sha256(op.concat(sha256(ip.concat(u8(msg)))));var s='';for(i=0;i<8;i++)s+=('0'+h[i].toString(16)).slice(-2);return s;}
 
-var TAB_BIT={now:0,scenes:1,sched:2,test:3,ed:3,fix:4,rdm:5,inputs:6,out:7,clock:8,diag:9,log:9};   // v2.68: היומן — למי שיש לו אבחון
+var TAB_BIT={now:0,scenes:1,sched:2,test:3,ed:3,fix:4,rdm:5,ku:5,inputs:6,out:7,clock:8,diag:9,log:9};   // v2.68: היומן — למי שיש לו אבחון
 var AUTH=(function(){var a={known:false,need:false,list:[],me:null,m:1023,q:[],last:0,pend:null,kt:null};
  return a;})();
 // כניסת המשתמש נשמרת לכל לוח בנפרד (v2.53)
