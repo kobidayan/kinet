@@ -8,6 +8,6 @@
     "ESP32-P4-ETH": "kinet_bridge_v2.95_eth.signed",
     "ESP32-P4-NANO": "kinet_bridge_v2.95_nano.signed"
   },
-  "pub": 1796062789,
+  "pub": 1796062864,
   "hold": 24
 }
