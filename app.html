@@ -2189,7 +2189,7 @@ try{KA.sel=localStorage.getItem('kaSel')||'';}catch(e){}
 function kaGet(manual){if(pub('KU GET'+(KA.sel?' '+KA.sel:''))&&manual)toast('מבקש נתונים מהלוח…');}
 setInterval(function(){if(UI.last=='ku'&&client&&client.connected&&!document.hidden)pubQ('KU GET'+(KA.sel?' '+KA.sel:''));},45000);
 function kaPub(c,ok){if(pub('KU '+c)&&ok)toast(ok);}
-function kaPick(ip){KA.sel=ip;try{localStorage.setItem('kaSel',ip);}catch(e){}KA.wr={};kaGet(false);kaDraw();}
+function kaPick(ip){KA.sel=ip;KA.eip=null;KA.enm=null;try{localStorage.setItem('kaSel',ip);}catch(e){}KA.wr={};kaGet(false);kaDraw();}
 function kaModel(c){return c==13?'ColorGraze IntelliHue Powercore':c?('דגם '+c):'';}
 function kaGroups(fx){var L=fx.slice().sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0;}),G=[];
  L.forEach(function(f){var g=G[G.length-1],p=g&&g[g.length-1];if(g&&g.length<KA.seg&&parseInt(f[0],16)==parseInt(p[0],16)+1)g.push(f);else G.push([f]);});return G;}
@@ -2207,6 +2207,9 @@ function kaDraw(){var d=KA.d;if(!d)return;var S=d.s||[],F=d.f||[],busy=d.busy|0;
  if(box.contains(document.activeElement)||top.contains(document.activeElement))return;   // לא מוחקים שדה שמקלידים בו
  top.innerHTML=(on?'':'<div class="note"><span class="pill r">ה-Enabler הזה לא עונה</span></div>')
   +'<div class="note">'+G.length+' גופים · '+fx.length+' מקטעים · מקטעים רצופים (ב-Graze: 4) הם גוף אחד וכתובת אחת.</div>'
+  +(on?'<div class="grid2" style="margin-top:10px"><div><label for="kaip">IP</label><input type="text" id="kaip" inputmode="decimal" dir="ltr" value="'+esc(KA.eip!=null?KA.eip:x[0])+'" oninput="KA.eip=this.value"></div>'
+   +'<div><label for="kanm">שם (באנגלית)</label><input type="text" id="kanm" dir="ltr" maxlength="31" value="'+esc(KA.enm!=null?KA.enm:x[2])+'" oninput="KA.enm=this.value"></div></div>'
+   +'<button class="btn gray" style="margin-top:10px" '+(busy?'disabled ':'')+'onclick="kaSetSup()">שמור IP ושם</button>':'')
   +(on&&G.length?'<div class="grid2" style="margin-top:10px"><div><label for="kas">כתובות ברצף מ-</label><input type="number" id="kas" min="1" max="512" inputmode="numeric" value="'+KA.ss+'" oninput="KA.ss=this.value"></div>'
    +'<div><label for="kast">קפיצה</label><input type="number" id="kast" min="0" max="512" inputmode="numeric" value="'+KA.sst+'" oninput="KA.sst=this.value"></div></div>'
    +'<button class="btn gray" style="margin-top:10px" '+(busy?'disabled ':'')+'onclick="kaSeq()">החל על כל '+G.length+' הגופים</button>':'')
@@ -2220,7 +2223,15 @@ function kaDraw(){var d=KA.d;if(!d)return;var S=d.s||[],F=d.f||[],busy=d.busy|0;
     +'<input type="number" inputmode="numeric" id="'+id+'" min="1" max="512" value="'+(ad||'')+'">'
     +'<button class="btn" type="button" onclick="kaStep(\''+id+'\',1)" aria-label="יותר">+</button></div>'
     +'<div class="row" style="margin-top:8px"><button class="btn accent" type="button" '+(busy?'disabled ':'')+'onclick="kaWr(\''+k+'\',\''+id+'\')">קבע כתובת</button>'
-    +(ad?'<button class="btn" type="button" onclick="kaPub(\'ID '+esc(x[0])+' '+ad+' '+KA.sst+'\',\'מהבהב דקה\')">💡 זהה</button>':'')+'</div>':'')+'</div>';}).join('');}
+    +(ad?(kaIdIs(x[0],ad)?'<button class="btn gray" type="button" onclick="kaPub(\'IDOFF\',\'הזיהוי כובה\')">💡 כבה זיהוי</button>':'<button class="btn" type="button" onclick="kaPub(\'ID '+esc(x[0])+' '+ad+' '+KA.sst+'\',\'מהבהב דקה\')">💡 זהה</button>'):'')+'</div>':'')+'</div>';}).join('');}
+function kaIdIs(ip,ch){var d=KA.d;if(!d||!d.id)return false;var p=d.id.split('|');return p[0]==ip&&+p[1]==+ch;}
+function kaSetSup(){var d=KA.d;if(!d)return;var x=null;d.s.forEach(function(s){if(s[0]==KA.sel)x=s;});if(!x)return;
+ var ip=($('kaip').value||'').trim(),nm=($('kanm').value||'').trim();
+ if(/[^\x20-\x7e]/.test(nm)){toast('שם רק באנגלית');return;}
+ if(document.activeElement)document.activeElement.blur();KA.eip=null;KA.enm=null;
+ var ok=false;if(ip&&ip!=x[0]){ok=pub('KU SETIP '+x[0]+' '+ip);if(ok)KA.sel=ip;try{localStorage.setItem('kaSel',KA.sel);}catch(e){}}
+ if(nm&&nm!=x[2]){if(ok){setTimeout(function(){pub('KU NAME '+ip+' '+nm);},9000);toast('משנה IP, ואחר כך את השם…');return;}ok=pub('KU NAME '+x[0]+' '+nm);}
+ if(ok)toast('שולח ל-Enabler…');else if(!(ip&&ip!=x[0])&&!(nm&&nm!=x[2]))toast('אין שינוי');}
 function kaStep(id,dir){var e=$(id),v=(+e.value||1)+dir*(+KA.sst||1);e.value=Math.max(1,Math.min(512,v));}
 function kaSend(L,ok){KA.wrT=Date.now();var j=[];L.forEach(function(x){x[0].split(',').forEach(function(s){j.push(s+':'+x[1]);});KA.wr[x[0]]='נשלח…';});
  if(pub('KU ADDR '+j.join(',')))toast(ok);kaDraw();}
