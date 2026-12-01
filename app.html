@@ -1055,6 +1055,10 @@ function renderDbg(){
   html+='לוח (שם קצר): <b>'+esc((cfg&&cfg.dev)||'— (ישן, בלי שם)')+'</b> · נושא פקודות: '+esc(TP('cmd'))+'\n';   // v2.98.2: אבחון כניסה
   html+='רשימת משתמשים מהלוח: '+(AUTH.usersAt?('<span class="ok">התקבלה לפני '+Math.round((Date.now()-AUTH.usersAt)/1000)+' שנ׳ — '+AUTH.usersN+' משתמשים</span>'):'<span class="bad">לא התקבלה</span>')+'\n';
   html+='כניסה: '+(!AUTH.need?'<span class="bad">הטלפון חושב שאין משתמשים — שולח בלי קוד</span>':AUTH.me?('<span class="ok">'+esc(AUTH.me.u)+'</span>'+(AUTH.me.g?' · אומת':' · <span class="bad">עוד לא אומת</span>')):'<span class="bad">לא נכנסת — צריך קוד אישי</span>')+(AUTH.q.length?' · ממתינות '+AUTH.q.length+' פקודות':'')+'\n';
+  if(AUTH.usersErr)html+='<span class="bad">רשימת משתמשים לא נקראה: '+esc(AUTH.usersErr)+'</span>\n';
+  html+='נושאים שהגיעו: '+(Object.keys(RXT).map(function(k){return k+'×'+RXT[k].n;}).join(' ')||'—')+'\n';
+  if(RXT.users&&RXT.users.raw!=null)html+='users: '+esc(RXT.users.raw||'(ריק)')+'\n';
+  if(lastStatusRaw){try{var sd0=JSON.parse(lastStatusRaw);if('un' in sd0)html+='בלוח: '+sd0.un+' משתמשים · רשימה פורסמה '+(sd0.uok<0?'<span class="bad">אף פעם</span>':'לפני '+sd0.uok+' שנ׳')+(sd0.ufail?' · <span class="bad">'+sd0.ufail+' כישלונות</span>':'')+'\n';}catch(e){}}
   if(lastStatusAt){var ago=Math.round((Date.now()-lastStatusAt)/1000);
     html+='status אחרון: לפני '+ago+' שנ׳'+(ago>150?' <span class="bad">(ישן!)</span>':'')+'\n';}   // לוח v2.48: סטטוס כשמשהו משתנה + דופק כל 60 שנ'
   else html+='status אחרון: <span class="bad">לא התקבל אף פעם</span>\n';
@@ -1130,7 +1134,10 @@ function connect(){
     client=me;
     me.on('connect',function(){if(me!==client)return;setDot('ok','מחובר');if(BOFF===true)setDot('err','הלוח לא מקוון');
       authOnConnect();
-      me.subscribe([TP('online'),TP('log'),TP('scenes'),TP('status'),TP('alert'),TP('sched'),TP('rdm'),TP('ku'),TP('incfg'),TP('pl'),TP('users'),TP('auth'),TP('look'),TP('ed')]);
+      // v2.98.4: עם שם קצר — מנוי אחד לכל מה שהלוח מפרסם (kinet/<שם>/out/#). ב-EMQX Serverless מותרים רק 10 מנויים ללקוח,
+      // ומ-v2.98 (incfg) הרשימה עברה את 10 — users ו-auth נזרקו בשקט: הטלפון חשב שאין משתמשים ושלח פקודות בלי קוד.
+      if(cfg&&cfg.dev)me.subscribe('kinet/'+cfg.dev+'/out/#');
+      else me.subscribe([TP('online'),TP('log'),TP('scenes'),TP('status'),TP('alert'),TP('sched'),TP('rdm'),TP('ku'),TP('incfg'),TP('pl'),TP('users'),TP('auth'),TP('look'),TP('ed')]);
       if(UI.last=='rdm')rdmGet(false);
       if(UI.last=='ku')kaGet(false);
       if(UI.last=='inputs')inGetA();
@@ -1580,8 +1587,10 @@ function nextDraw(){var c=$('nextCard');if(!c)return;
   $('nxWhen').textContent=left<1?'עכשיו':('בעוד '+(d?d+' ימים ':'')+(h?h+' ש׳ ':'')+(d?'':mm+' דק׳'));}
 setInterval(nextDraw,30000);
 
+var RXT={};   // v2.98.4: אבחון — אילו נושאים הגיעו מהלוח, כמה ומתי
 function onMsg(topic,payload){
   var msg=payload.toString();
+  try{var tk=String(topic).split('/').pop(),r=RXT[tk]||(RXT[tk]={n:0,t:0});r.n++;r.t=Date.now();if(tk==='users')r.raw=msg.slice(0,120);}catch(e){}
   if(topic===TP('users')){authUsers(msg);return;}
   if(topic===TP('auth')){authReply(msg);return;}
   if(topic===TP('scenes')){ renderScenes(msg); scFill(); }
@@ -2411,7 +2420,7 @@ function authSend(p,loud){
  authRaw(authSign(p,AUTH.me).txt);return true;}
 function authFlush(){var q=AUTH.q;AUTH.q=[];q.forEach(function(p){authSend(p,false);});}
 function authOnConnect(){AUTH.known=false;clearTimeout(AUTH.kt);AUTH.kt=setTimeout(function(){if(!AUTH.known){AUTH.known=true;AUTH.need=false;authRefreshUi();authFlush();}},8000);}   // v2.98.2: היה 2.5 שנ' — בברוקר מרוחק הרשימה מאחרת, והשלט שלח פקודות בלי חתימה
-function authUsers(msg){var o;try{o=JSON.parse(msg);}catch(e){return;}
+function authUsers(msg){var o;try{o=JSON.parse(msg);}catch(e){AUTH.usersErr=String(e);return;}
  AUTH.usersAt=Date.now();AUTH.usersN=+o.n||0;AUTH.known=true;clearTimeout(AUTH.kt);AUTH.list=o.u||[];AUTH.need=(+o.n||0)>0;
  if(!AUTH.need){authHide();authRefreshUi();authFlush();return;}
  if(AUTH.me){var f=null;AUTH.list.forEach(function(x){if(x[0]===AUTH.me.u)f=x;});
