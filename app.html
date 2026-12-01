@@ -2635,7 +2635,7 @@ setInterval(function(){if(!PENDRUN||!client||!client.connected)return;if(Date.no
 //  v2.69: עדכון קושחה מהשלט — fw/fw.json ב-GitHub (באותה תיקייה של השלט).
 //  רק משתמש עם כל ההרשאות (או בלי משתמשים). הלוח מוריד ובודק חתימה בעצמו.
 // ============================================================================
-var FW={st:null,feed:null,url:null,t:0,busy:false};
+var FW={st:null,feed:null,url:null,t:0,busy:false,sent:0,fail:''};
 function fwTech(){return !AUTH.need||!AUTH.me||((AUTH.m&1023)===1023);}
 function fwBase(){var h=location.href.replace(/[#?].*$/,'');if(/^https:\/\/[^\/]+\.github\.io\//.test(h))return h.slice(0,h.lastIndexOf('/')+1);return 'https://kobidayan.github.io/kinet/';}
 function fwVer(v){return String(v||'').replace(/^v/i,'').split('.').map(function(x){return parseInt(x,10)||0;});}
@@ -2647,9 +2647,13 @@ function fwStatus(d){if(!d)return;FW.st=d;var card=$('fwCard');if(!card)return;
  $('fwCur').textContent=d.fw||'—';
  $('fwAuto').textContent=d.au==null?'':(d.au>=0?'עדכון אוטומטי: כל יום ב-'+(d.au<10?'0':'')+d.au+':00':'עדכון אוטומטי כבוי — מפעילים בממשק הלוח (מערכת ועדכון)');
  var m=$('fwMsg'),p=d.fu;
+ if(p!=null&&p>=0||d.fum){FW.sent=0;FW.fail='';}
+ if(FW.sent&&p==null&&!d.fum){var w=Date.now()-FW.sent;$('fwGo').style.display='none';   // v2.98.1: נשלח — מחכים שהלוח יתחיל
+  if(w<25000){m.textContent='הבקשה נשלחה — ממתין שהלוח יתחיל להוריד…';return;}
+  FW.sent=0;FW.fail='הלוח לא התחיל את העדכון. אפשר לעדכן מממשק הלוח: מערכת ועדכון › עדכון בלחיצה › בדוק עכשיו — שם מופיעה גם הסיבה.';toast('הלוח לא התחיל את העדכון');}
  if(p!=null&&p>=0){FW.busy=true;$('fwGo').style.display='none';
   m.textContent=p<=100?('מוריד '+p+'%'):p===101?'בודק חתימה וכותב…':'הלוח מאתחל לגרסה החדשה…';return;}
- FW.busy=false;m.textContent=d.fum||'';
+ FW.busy=false;m.textContent=d.fum||FW.fail||'';
  if(!d.fw){m.textContent='הלוח בגרסה ישנה — העדכון הראשון ל-v2.69 דרך ממשק הלוח. מ-v2.69 מעדכנים מכאן.';return;}
  fwFeed().then(function(f){$('fwNew').textContent=f.v||'—';
   var file=f.files&&f.files[d.bd];FW.url=file?(/^https:/.test(file)?file:fwBase()+'fw/'+file):null;
@@ -2662,7 +2666,8 @@ function fwStatus(d){if(!d)return;FW.st=d;var card=$('fwCard');if(!card)return;
  }).catch(function(){$('fwNew').textContent='—';if(!d.fum)m.textContent='לא הצלחתי לבדוק אם יש גרסה חדשה';});}
 function fwGo(){if(!FW.url||!FW.feed)return;
  if(!confirm('לעדכן את הלוח לגרסה '+FW.feed.v+'? התאורה תיעצר לכחצי דקה בזמן האתחול.'))return;
- if(pub('FWUPDATE '+FW.url)!==false){$('fwGo').style.display='none';$('fwMsg').textContent='הבקשה נשלחה — הלוח מתחיל להוריד…';}}
+ if(pub('FWUPDATE '+FW.url)!==false){FW.sent=Date.now();$('fwGo').style.display='none';$('fwMsg').textContent='הבקשה נשלחה — ממתין שהלוח יתחיל להוריד…';
+  setTimeout(function(){if(FW.sent&&FW.st)fwStatus(FW.st);},26000);}}
 
 // ----- אתחול -----
 uiInit();
