@@ -2407,7 +2407,7 @@ function authSend(p,loud){
  if(!AUTH.me.g){if(AUTH.q.indexOf(p)<0&&AUTH.q.length<20)AUTH.q.push(p);authCheck();return true;}
  authRaw(authSign(p,AUTH.me).txt);return true;}
 function authFlush(){var q=AUTH.q;AUTH.q=[];q.forEach(function(p){authSend(p,false);});}
-function authOnConnect(){AUTH.known=false;clearTimeout(AUTH.kt);AUTH.kt=setTimeout(function(){if(!AUTH.known){AUTH.known=true;AUTH.need=false;authRefreshUi();authFlush();}},2500);}
+function authOnConnect(){AUTH.known=false;clearTimeout(AUTH.kt);AUTH.kt=setTimeout(function(){if(!AUTH.known){AUTH.known=true;AUTH.need=false;authRefreshUi();authFlush();}},8000);}   // v2.98.2: היה 2.5 שנ' — בברוקר מרוחק הרשימה מאחרת, והשלט שלח פקודות בלי חתימה
 function authUsers(msg){var o;try{o=JSON.parse(msg);}catch(e){return;}
  AUTH.known=true;clearTimeout(AUTH.kt);AUTH.list=o.u||[];AUTH.need=(+o.n||0)>0;
  if(!AUTH.need){authHide();authRefreshUi();authFlush();return;}
@@ -2650,7 +2650,7 @@ function fwStatus(d){if(!d)return;FW.st=d;var card=$('fwCard');if(!card)return;
  if(p!=null&&p>=0||d.fum){FW.sent=0;FW.fail='';}
  if(FW.sent&&p==null&&!d.fum){var w=Date.now()-FW.sent;$('fwGo').style.display='none';   // v2.98.1: נשלח — מחכים שהלוח יתחיל
   if(w<25000){m.textContent='הבקשה נשלחה — ממתין שהלוח יתחיל להוריד…';return;}
-  FW.sent=0;FW.fail='הלוח לא התחיל את העדכון. אפשר לעדכן מממשק הלוח: מערכת ועדכון › עדכון בלחיצה › בדוק עכשיו — שם מופיעה גם הסיבה.';toast('הלוח לא התחיל את העדכון');}
+  FW.sent=0;FW.fail='הלוח לא התחיל את העדכון'+(AUTH.need&&!AUTH.me?' — צריך להקליד את הקוד האישי':'')+'. אפשר לעדכן מממשק הלוח: מערכת ועדכון › עדכון בלחיצה › בדוק עכשיו — שם מופיעה גם הסיבה.';toast('הלוח לא התחיל את העדכון');}
  if(p!=null&&p>=0){FW.busy=true;$('fwGo').style.display='none';
   m.textContent=p<=100?('מוריד '+p+'%'):p===101?'בודק חתימה וכותב…':'הלוח מאתחל לגרסה החדשה…';return;}
  FW.busy=false;m.textContent=d.fum||FW.fail||'';
