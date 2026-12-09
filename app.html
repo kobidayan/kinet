@@ -885,7 +885,7 @@ input[type=range]{direction:ltr}
   <video id="qrV" playsinline muted autoplay onclick="qrRefocus()"></video>
   <div class="qrTop">סריקת QR של הזמנה</div>
   <div class="qrFrame" aria-hidden="true"></div>
-  <div class="qrBar"><span>מכוונים את המצלמה לקוד ה-QR, ממרחק של 25–30 ס״מ<small style="display:block;font-weight:500;opacity:.85;margin-top:4px">מטושטש? הקשה על התמונה ממקדת מחדש, או "החלף מצלמה"</small></span>
+  <div class="qrBar"><span>מכוונים את המצלמה לקוד ה-QR, ממרחק של 25–30 ס״מ<small style="display:block;font-weight:500;opacity:.85;margin-top:4px">מטושטש? הקשה על התמונה ממקדת מחדש</small></span>
     <button class="btn" type="button" id="qrSw" style="display:none" onclick="qrSwitch()">החלף מצלמה</button>
     <button class="btn" type="button" onclick="qrStop()">ביטול</button></div>
 </div>
@@ -934,7 +934,7 @@ Object.assign(I18N,{"▦ גופים":"▦ Fixtures","שנה הגדרה":"Change 
  "אדום":"Red","כתום":"Orange","ענבר":"Amber","צהוב":"Yellow","ירוק":"Green","טורקיז":"Turquoise","תכלת":"Sky blue","כחול":"Blue","סגול":"Purple","מג׳נטה":"Magenta","לבן חם":"Warm white","לבן":"White",
  "יותר מדי שמות — קצר אותם (ההגדרה לא נשמרה)":"Too many names — shorten them (setup not saved)","הלוח לא שמר את הגדרת הגופים":"The board did not save the fixture setup","צריך קושחה v2.77 ומעלה":"needs firmware v2.77 or later","צריך קושחה v2.78 ומעלה":"needs firmware v2.78 or later"});
 Object.assign(I18N,{"עורך ערוצים": "Channel editor", "סלידרים": "Sliders", "הפעל": "Turn on", "הפעל מהמצב הנוכחי": "Start from current output", "צא מהעורך": "Exit editor", "פעיל — התאורה לפי הסלידרים": "Active — lighting follows the sliders", "כבוי": "Off", "יוניברס": "Universe", "שמות לסלידרים": "Slider names", "מספרים": "Numbers", "דימר + RGB": "Dimmer + RGB", "דימר + RGBW": "Dimmer + RGBW", "מותאם…": "Custom…", "התבנית": "Pattern", "הגוף הראשון בערוץ": "First fixture at channel", "צבע לכל הגופים בעמוד": "Color for all fixtures on this page", "החל": "Apply", "העמוד ל-0": "Page to 0", "העמוד מלא": "Page full", "מלא": "Full", "שם התרחיש": "Scene name", "שמור כתרחיש": "Save as scene", "פתח תרחיש לעריכה": "Open scene for editing", "פתח": "Open", "— בחר תרחיש —": "— choose scene —", "נקה את היוניברס הזה": "Clear this universe", "נקה הכול": "Clear all", "התרחיש נשמר עם כל היוניברסים שיש בהם ערכים.": "The scene is saved with every universe that has values.", "עוד אין ערכים": "No values yet", "יוניברסים בתרחיש:": "Universes in scene:", "ביציאה חוזרים לקונסולה": "On exit: back to the console", "כשהעורך פעיל, הגופים מגיבים מיד לסלידרים, והקונסולה ותרחישים מושתקים. ביציאה חוזרים למה שרץ קודם. אחרי 10 דקות בלי פעילות העורך נסגר לבד.": "While the editor is on, fixtures follow the sliders at once and the console and scenes are muted. On exit, whatever ran before comes back. After 10 idle minutes the editor closes by itself.", "512 ערוצים לכל יוניברס — מכוונים בסלידרים, רואים מיד על הגופים, ושומרים כתרחיש.": "512 channels per universe — set them with sliders, see it live on the fixtures, and save as a scene."});
-Object.assign(I18N,{"החלף מצלמה":"Switch camera","ממקד…":"Focusing…","מכוונים את המצלמה לקוד ה-QR, ממרחק של 25–30 ס״מ":"Point the camera at the QR code, from 25–30 cm","מטושטש? הקשה על התמונה ממקדת מחדש, או \"החלף מצלמה\"":"Blurry? Tap the picture to refocus, or \"Switch camera\"","המצלמה הזו לא נפתחה — נסה שוב \"החלף מצלמה\"":"That camera didn't open — tap \"Switch camera\" again"});
+Object.assign(I18N,{"החלף מצלמה":"Switch camera","ממקד…":"Focusing…","מכוונים את המצלמה לקוד ה-QR, ממרחק של 25–30 ס״מ":"Point the camera at the QR code, from 25–30 cm","מטושטש? הקשה על התמונה ממקדת מחדש":"Blurry? Tap the picture to refocus","המצלמה הזו לא נפתחה — נסה שוב \"החלף מצלמה\"":"That camera didn't open — tap \"Switch camera\" again"});
 Object.assign(I18N,{"טיים קוד":"Timecode","ממתין לטיים קוד":"Waiting for timecode","נעצר":"Stopped","רץ":"Running","קיו":"Cue","הכניסות כבויות":"Inputs are off","● פעיל":"● Active","רגיל":"Normal","לא מחובר":"Not connected","מגע":"Contact"});   // v2.87
 Object.assign(I18N,{"טיימרים וממסרים": "Timers and relays", "טיימרים": "Timers", "ממסרים": "Relays", "טיימר": "Timer", "ממסר": "Relay", "▶ הפעל": "▶ Start", "⏹ עצור": "⏹ Stop", "הפעלה נשלחה:": "Start sent:", "עצירה נשלחה:": "Stop sent:", "(בחר טיימר)": "(choose a timer)", "(בחר ממסר)": "(choose a relay)", "(לא קיים)": "(missing)", "הפעל את הטיימר": "Start the timer", "החלף": "Toggle", "פולס": "Pulse", "· הדלקה נשלחה": "· turn-on sent", "· כיבוי נשלח": "· turn-off sent"});   // v2.84
 var tr=(function(){
@@ -2552,12 +2552,22 @@ function qrFromFile(inp){var f=inp.files&&inp.files[0];inp.value='';if(!f)return
 //  * רזולוציה גבוהה (1920×1080) ופענוח של מרכז התמונה ברזולוציה מלאה (קוד הזמנה הוא QR צפוף — בהקטנה ל-800 הוא נמרח).
 //  * פוקוס רציף + זום 2× כשהמצלמה תומכת (אנדרואיד/כרום): מחזיקים את הטלפון רחוק יותר, והעדשה הראשית מצליחה למקד.
 //    באייפון Pro העדשה הראשית לא ממקדת מקרוב — עם הזום מחזיקים 25–30 ס"מ ממסך הלוח.
-//  * הקשה על התמונה = מיקוד מחדש. כפתור "החלף מצלמה" עובר בין המצלמות האחוריות (בטלפונים עם כמה עדשות
-//    הדפדפן בוחר לפעמים עדשה רחבה בלי פוקוס אוטומטי — זה מה שגרם לתמונה מטושטשת).
+//  * בחירת עדשה אוטומטית: בטלפונים עם כמה עדשות הדפדפן בוחר לפעמים עדשה רחבה בלי פוקוס אוטומטי (זה מה שגרם
+//    לתמונה מטושטשת). לכן אחרי שהמצלמה נפתחת בוחרים לבד את העדשה הנכונה: באייפון — המצלמה ה"וירטואלית"
+//    (Triple / Dual Wide) שעוברת לבד לעדשת מאקרו כמו אפליקציית המצלמה; באנדרואיד — המצלמה הראשית (camera 0).
+//  * הקשה על התמונה = מיקוד מחדש. "החלף מצלמה" מופיע רק אם אחרי 6 שניות עוד לא נסרק כלום — כגיבוי.
 function qrCams(){if(!navigator.mediaDevices.enumerateDevices)return Promise.resolve([]);
  return navigator.mediaDevices.enumerateDevices().then(function(ds){
   var v=ds.filter(function(d){return d.kind==='videoinput';}),b=v.filter(function(d){return /back|rear|environment|אחורי/i.test(d.label||'');});
   return b.length?b:v;},function(){return [];});}
+// הציון של כל מצלמה אחורית — הגבוה נבחר. אם אין שמות (לפני הרשאה) — לא מחליפים.
+function qrBest(cs){var best=-1,bi=-1;
+ cs.forEach(function(d,i){var l=(d.label||'').toLowerCase(),sc=0;
+  if(/triple/.test(l))sc=50;else if(/dual wide/.test(l))sc=45;else if(/dual/.test(l))sc=40;
+  else if(/ultra|wide|tele|depth|macro|זווית רחבה|טלה/.test(l))sc=0;
+  else if(/camera2? ?0\b|camera 0\b/.test(l))sc=30;else if(/facing back|back camera|מצלמה אחורית/.test(l))sc=20;else sc=10;
+  if(sc>best){best=sc;bi=i;}});
+ return bi;}
 function qrTune(st){var tr=st.getVideoTracks()[0];if(!tr||!tr.getCapabilities)return;var c={};try{c=tr.getCapabilities()||{};}catch(e){}
  var adv={};
  if(c.focusMode&&c.focusMode.indexOf('continuous')>=0)adv.focusMode='continuous';
@@ -2578,17 +2588,22 @@ function qrScan(){
   toast(location.protocol!=='https:'?'המצלמה זמינה רק כשהשלט נפתח מהאינטרנט — אפשר לבחור QR מהגלריה':'אין גישה למצלמה כאן — אפשר לבחור QR מהגלריה');return;}
  needQR(function(ok){if(!ok&&!BD){qrStop();qrNoLib();}});
  qrOpen(null).then(function(st){
+  $('qrSw').style.display='none';
   $('qrOv').style.display='block';QS={st:st,cv:document.createElement('canvas'),busy:false,t:0,n:0,cams:[],ci:-1};requestAnimationFrame(qrLoop);
+  var q0=QS;setTimeout(function(){if(QS===q0&&QS.cams.length>1)$('qrSw').style.display='';},6000);   // גיבוי בלבד
   qrCams().then(function(cs){if(!QS)return;QS.cams=cs;
-   var cur=(st.getVideoTracks()[0]||{}).getSettings?st.getVideoTracks()[0].getSettings().deviceId:'';
+   var tr=st.getVideoTracks()[0],cur=tr&&tr.getSettings?tr.getSettings().deviceId:'';
    QS.ci=cs.findIndex(function(d){return d.deviceId===cur;});
-   $('qrSw').style.display=cs.length>1?'':'none';});
+   var b=qrBest(cs);
+   if(b>=0&&b!==QS.ci&&cs[b].label)qrSwitch(b,true);});   // עוברים לבד לעדשה הנכונה
  },function(e){var n=e&&e.name;
   toast(n==='NotAllowedError'||n==='SecurityError'?'אין הרשאה למצלמה — אפשר לאשר בהגדרות הטלפון, או לבחור QR מהגלריה':'לא ניתן לפתוח את המצלמה — אפשר לבחור QR מהגלריה');});}
-function qrSwitch(){if(!QS||QS.cams.length<2)return;var i=(QS.ci+1)%QS.cams.length,d=QS.cams[i];
+function qrSwitch(to,quiet){if(!QS||QS.cams.length<2)return;var i=typeof to==='number'?to:(QS.ci+1)%QS.cams.length,d=QS.cams[i];
  try{QS.st.getTracks().forEach(function(t){t.stop();});}catch(e){}
  qrOpen(d.deviceId).then(function(st){if(!QS){st.getTracks().forEach(function(t){t.stop();});return;}QS.st=st;QS.ci=i;
-  toast('מצלמה '+(i+1)+' מתוך '+QS.cams.length);},function(){toast('המצלמה הזו לא נפתחה — נסה שוב "החלף מצלמה"');});}
+  if(!quiet)toast('מצלמה '+(i+1)+' מתוך '+QS.cams.length);},
+  function(){if(quiet){qrOpen(null).then(function(st){if(QS)QS.st=st;else st.getTracks().forEach(function(t){t.stop();});},function(){});return;}
+   toast('המצלמה הזו לא נפתחה — נסה שוב "החלף מצלמה"');});}
 function qrLoop(){if(!QS)return;requestAnimationFrame(qrLoop);var now=Date.now(),v=$('qrV');
  if(QS.busy||now-QS.t<150||!v.videoWidth||(!window.jsQR&&!BD))return;QS.t=now;QS.busy=true;
  var vw=v.videoWidth,vh=v.videoHeight,cv=QS.cv,g=cv.getContext('2d',{willReadFrequently:true});
