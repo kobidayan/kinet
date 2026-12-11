@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B0D12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ספירת קהל">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>CORE-X COUNT</title>
+<script>/* אייפון: האייקון במסך הבית שומר את הכתובת המלאה (עם פרטי האתר) — לכן manifest רגיל רק באנדרואיד/מחשב.
+   באייפון מנסים manifest עם הכתובת המלאה (נדרש ל-Push), ואם ספארי לא מקבל — האייקון עדיין עובד */
+(function(){var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ var l=document.createElement('link');l.rel='manifest';
+ if(!ios)l.href='manifest.webmanifest';
+ else{var m={name:'ספירת קהל',short_name:'ספירה',display:'standalone',background_color:'#0B0D12',theme_color:'#0B0D12',dir:'rtl',lang:'he',
+  start_url:location.href,scope:location.href.replace(/[^\/]*([?#].*)?$/,''),icons:[{src:new URL('icon-192.png',location.href).href,sizes:'192x192',type:'image/png'},{src:new URL('icon-512.png',location.href).href,sizes:'512x512',type:'image/png'}]};
+  l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(m));}
+ document.head.appendChild(l);window.IOS=ios;})();</script>
+<style>
+:root{--bg:#0B0D12;--card:#141821;--card2:#1A1F2A;--in:#0F131A;--line:#222834;--line2:#2A3140;--tx:#EEF1F6;--mut:#8E98A8;--mut2:#B7C0CE;--acc:#D4AF6A;--ok:#34D17A;--warn:#F5B83D;--bad:#FF5D52;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 Heebo,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;overscroll-behavior:none}
+button,input,select{font:inherit;color:inherit}.hide{display:none!important}.grow{flex:1}.row{display:flex;gap:10px;align-items:center}
+.top{position:sticky;top:0;z-index:5;background:rgba(11,13,18,.96);padding:calc(var(--st) + 12px) 18px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #161B24}
+.top h1{margin:0;font-size:20px;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:4px 10px;border-radius:99px;background:#12301F;color:#A9F0C6}.live i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.live.off{background:#3D1614;color:#FFB3AC}.live.off i{background:var(--bad)}.live.wait{background:#1A1F2A;color:var(--mut2)}.live.wait i{background:var(--mut)}
+main{padding:14px 16px calc(96px + var(--sb));max-width:560px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.k{font-size:13px;color:var(--mut)}.v{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}.s{font-size:13px;color:var(--mut2)}
+.stack{display:flex;flex-direction:column;gap:12px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kin{background:#0F2418;border-color:#1E4A31}.kin .k{color:#7FE0A8}.kin .v{color:var(--ok)}.kout{background:#2A1312;border-color:#55231F}.kout .k{color:#FF9C94}.kout .v{color:#FF6B61}
+.ring{position:relative;width:260px;height:260px;margin:8px auto 4px}.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.occ{font-size:84px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;transition:color .4s}
+.lvl{margin-top:6px;font-size:14px;font-weight:700;padding:3px 12px;border-radius:99px}
+.pill{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px auto 12px;padding:9px 18px;border-radius:99px;background:var(--card);border:1px solid var(--line2);min-height:44px;cursor:pointer}
+.tap{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;cursor:pointer;width:100%;text-align:right;min-height:56px}
+.tap b{font-weight:600}.tap .ch{color:var(--mut);font-size:20px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--mut)}.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;background:rgba(15,18,25,.97);border-top:1px solid #1F2530;padding:6px 6px calc(6px + var(--sb))}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;color:var(--mut);font-size:12px;padding:6px 0;min-height:52px;cursor:pointer;position:relative}
+.tabs button.on{color:var(--acc)}.tabs svg{width:24px;height:24px}
+.badge{position:absolute;top:2px;left:calc(50% - 20px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--in);border:1px solid var(--line)}.seg button{flex:1;min-height:40px;border:0;border-radius:9px;background:none;color:var(--mut2);cursor:pointer}.seg button.on{background:var(--acc);color:#1B1608;font-weight:700}
+.bars{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;align-items:end;height:150px;direction:ltr}
+.bars .b{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:3px}.bars .p{display:flex;gap:1px;align-items:flex-end;height:128px;width:100%;justify-content:center}
+.bars i{width:45%;border-radius:2px 2px 0 0;display:block}.bars small{font-size:10px;color:var(--mut);height:13px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}td,th{padding:9px 6px;border-bottom:1px solid #1F2530;text-align:right}th{font-size:12px;color:var(--mut);font-weight:500}tr:last-child td{border:0}
+.al{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #1F2530}.al:last-child{border:0}.al .ic{width:34px;height:34px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800}
+.al b{font-weight:600}.al .tm{color:var(--mut);font-size:12px;margin-inline-start:6px}.al .t{font-size:14px;color:var(--mut2)}
+.tg{display:flex;align-items:center;gap:12px;padding:12px 0;background:none;border:0;border-bottom:1px solid #1F2530;width:100%;text-align:right;cursor:pointer;min-height:52px}.tg:last-child{border:0}
+.sw{width:46px;height:26px;border-radius:99px;background:var(--line2);position:relative;flex:none;transition:background .15s}.sw:after{content:"";position:absolute;top:3px;right:23px;width:20px;height:20px;border-radius:50%;background:#fff;transition:right .15s}
+.tg[aria-pressed=true] .sw{background:var(--ok)}.tg[aria-pressed=true] .sw:after{right:3px}
+.btn{min-height:48px;padding:10px 18px;border-radius:12px;background:var(--card2);border:1px solid var(--line2);cursor:pointer;font-size:16px}.btn.p{background:var(--acc);border-color:var(--acc);color:#1B1608;font-weight:700}.btn.d{border-color:#6B2B25;color:#FFB3AC}.btn.w{width:100%}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mut2)}
+input,select{background:var(--in);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font-size:17px;min-height:48px;width:100%}
+.pushc{background:#2A2313;border:1px solid #6A5520;border-radius:18px;padding:16px}.pushc b{color:#F3DDA9;font-size:17px}
+.qrbox{background:#fff;border-radius:16px;padding:14px;align-self:center}.qrbox img{display:block;width:230px;height:230px;image-rendering:pixelated}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(84px + var(--sb));z-index:30;background:#222834;color:var(--tx);padding:12px 16px;border-radius:12px;text-align:center;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}#toast.on{opacity:1;transform:none}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}.sheet .card{width:100%;max-width:560px;border-radius:20px 20px 0 0;padding-bottom:calc(20px + var(--sb));max-height:88vh;overflow:auto}
+.empty{text-align:center;padding:40px 10px}.empty .logo{font-weight:900;letter-spacing:.12em;color:var(--acc);font-size:20px}
+.ban{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;margin-bottom:12px;font-size:14px}.ban.r{background:#2A1312;border:1px solid #6B2B25;color:#FFB3AC}.ban.y{background:#2B2209;border:1px solid #6A5218;color:#F5C95F}
+#tv{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;cursor:pointer}
+#tv.l0{background:radial-gradient(circle at 50% 42%,#0E4A2A 0%,#04140B 55%,#000 100%)}#tv.l1{background:radial-gradient(circle at 50% 42%,#5A4507 0%,#1A1403 55%,#000 100%)}#tv.l2{background:radial-gradient(circle at 50% 42%,#6E120C 0%,#200605 55%,#000 100%)}
+.nm{color:rgba(255,255,255,.85);white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+.nm.p0,.nm.p1,.nm.p2,.nm.p4{position:absolute}.nm.p0{top:4vh;right:4vw}.nm.p1{top:4vh;left:50%;transform:translateX(-50%)}.nm.p2{top:4vh;left:4vw}
+.nm.p3{position:static;margin-bottom:1.5vmin}.nm.p4{bottom:4vh;left:50%;transform:translateX(-50%)}
+#tv .n{font-size:36vmin;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}#tv .s{font-size:4vmin;color:rgba(255,255,255,.75)}#tv .t{margin-top:2vmin;font-size:6.5vmin;font-weight:800}
+</style></head><body>
+
+<div id="noSite" class="hide"><main><div class="empty stack">
+ <div class="logo">CORE-X COUNT</div><h2 style="margin:6px 0 0">ספירת קהל בזמן אמת</h2>
+ <div class="s" style="font-size:15px">כדי להוסיף אתר, סרוק את קוד ה-QR שמופיע במסך הניהול של האתר (״התקנת האפליקציה״) במצלמה של הטלפון.</div>
+ <div class="card stack" style="text-align:right"><label class="f">או הדבק כאן את הקישור שקיבלת<input id="paste" dir="ltr" placeholder="https://…#h=…"></label><button class="btn p" onclick="addPasted()">הוסף אתר</button></div>
+</div></main></div>
+
+<div id="app" class="hide">
+ <div class="top"><h1 id="tTitle"></h1><span class="live wait" id="live"><i></i><span>מתחבר…</span></span></div>
+ <main>
+  <div id="ban"></div>
+  <!-- בית -->
+  <section id="p-home">
+   <div class="ring"><svg width="260" height="260" viewBox="0 0 340 340"><circle cx="170" cy="170" r="150" fill="none" stroke="#1A1F2A" stroke-width="20"/>
+    <circle id="rg" cx="170" cy="170" r="150" fill="none" stroke="#34D17A" stroke-width="20" stroke-linecap="round" stroke-dasharray="0 942.5" style="transition:stroke-dasharray .6s,stroke .4s"/></svg>
+    <div class="c"><div class="k" style="font-size:14px">באתר עכשיו</div><div class="occ" id="occ">—</div><div class="s" id="of"></div><div class="lvl" id="lvl"></div></div></div>
+   <button class="pill" onclick="showIO=!showIO;sv('io',showIO);drawHome()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 4v16M7 20l-4-4M7 20l4-4M17 20V4M17 4l-4 4M17 4l4 4"/></svg><span id="ioL"></span></button>
+   <div class="g2" id="io" style="margin-bottom:12px"><div class="card kin"><div class="k">↓ נכנסו היום</div><div class="v" id="hIn">0</div><div class="s" id="hInL" style="color:#7FE0A8"></div></div>
+    <div class="card kout"><div class="k">↑ יצאו היום</div><div class="v" id="hOut">0</div><div class="s" id="hOutL" style="color:#FF9C94"></div></div></div>
+   <div class="stack">
+    <button class="tap" onclick="tab('stats')"><span class="grow"><span class="k">שיא היום</span><br><b id="hPeak">—</b></span><span class="ch">‹</span></button>
+    <button class="tap" onclick="tab('alerts')"><span class="dot" id="hCamD"></span><span class="grow"><span class="k">מצלמות</span><br><b id="hCams">—</b></span><span class="ch">‹</span></button>
+   </div>
+   <div class="s" id="upd" style="text-align:center;margin-top:14px"></div>
+  </section>
+
+  <!-- סטטיסטיקה -->
+  <section id="p-stats" class="hide stack">
+   <div class="seg" id="rSeg"><button data-r="day" class="on">היום</button><button data-r="week">7 ימים</button><button data-r="month">30 יום</button></div>
+   <div class="g2"><div class="card kin"><div class="k">נכנסו</div><div class="v" id="sIn">0</div><div class="s" id="sInS"></div></div><div class="card kout"><div class="k">יצאו</div><div class="v" id="sOut">0</div><div class="s" id="sOutS"></div></div>
+    <div class="card"><div class="k">שיא תפוסה</div><div class="v" id="sPeak">0</div><div class="s" id="sPeakS"></div></div><div class="card"><div class="k">חריגות</div><div class="v" style="color:var(--warn)" id="sOver">0</div><div class="s" id="sOverS"></div></div></div>
+   <div class="card"><div class="row" style="margin-bottom:10px"><b class="grow" id="bT"></b><span class="s"><span style="color:var(--ok)">■</span> נכנסו <span style="color:var(--bad)">■</span> יצאו</span></div><div class="bars" id="bars"></div></div>
+   <div class="card"><div class="k">בקצרה</div><div class="stack" style="gap:6px;margin-top:6px"><div>היום העמוס: <b id="xDay">—</b></div><div>השעה העמוסה: <b id="xHour">—</b></div><div>לעומת שבוע שעבר: <b id="xVs">—</b></div></div></div>
+   <div class="card"><b>ימים אחרונים</b><table><thead><tr><th>יום</th><th>נכנסו</th><th>שיא</th><th>בשעה</th><th>חריגות</th></tr></thead><tbody id="dT"></tbody></table></div>
+   <div class="s" style="text-align:center">ייצוא לאקסל ודוחות — במסך הניהול, בלשונית ״ארכיון״.</div>
+  </section>
+
+  <!-- התראות -->
+  <section id="p-alerts" class="hide stack">
+   <div class="pushc stack" id="pushOff"><b>התראות כבויות בטלפון הזה</b><span class="s" style="color:#E8D9B5">כדי לקבל התראה על חריגה מהמכסה או תקלה — גם כשהאפליקציה סגורה.</span>
+    <span class="s hide" id="pushIos" style="color:#E8D9B5">באייפון: קודם מוסיפים למסך הבית (כפתור השיתוף ← ״הוסף למסך הבית״), פותחים מהאייקון, ואז לוחצים כאן.</span>
+    <button class="btn p" onclick="pushOn()">הפעל התראות</button></div>
+   <div class="card stack"><b>מצב המערכת</b><div id="sys"></div></div>
+   <div class="card"><b>היום</b><div id="aLog"></div></div>
+   <div class="card"><b>מה לשלוח לטלפון הזה</b>
+    <button class="tg" data-c="p"><span class="grow"><b style="font-weight:500">חריגה מהמכסה</b><br><span class="s">כולל אזהרה מוקדמת ותזכורות</span></span><span class="sw"></span></button>
+    <button class="tg" data-c="c"><span class="grow"><b style="font-weight:500">תקלות</b><br><span class="s">מצלמה לא עונה, הלוח מנותק</span></span><span class="sw"></span></button>
+    <button class="tg" data-c="d"><span class="grow"><b style="font-weight:500">סיכום יומי</b><br><span class="s">בשעת האיפוס הלילי</span></span><span class="sw"></span></button>
+    <div class="row hide" id="pushTools" style="margin-top:8px"><button class="btn grow" onclick="pushTest()">שלח התראת בדיקה</button><button class="btn d" onclick="pushOff()">כבה</button></div></div>
+  </section>
+
+  <!-- עוד -->
+  <section id="p-more" class="hide stack">
+   <div class="card stack"><b>האתרים שלי</b><select id="sel" onchange="pick(this.value)"></select>
+    <div class="row"><button class="btn grow" onclick="$('addS').classList.toggle('hide')">+ הוסף אתר</button><button class="btn d" onclick="removeSite()">הסר אתר</button></div>
+    <div id="addS" class="hide stack"><label class="f">הדבק קישור הזמנה<input id="paste2" dir="ltr"></label><button class="btn p" onclick="addPasted('paste2')">הוסף</button></div></div>
+   <button class="tap" onclick="shareOpen()"><span class="grow"><b>שתף עם עוד טלפון</b><br><span class="s">קוד QR לצפייה בלבד</span></span><span class="ch">‹</span></button>
+   <button class="tap" onclick="tvOn()"><span class="grow"><b>מסך תצוגה</b><br><span class="s">מספר גדול על כל המסך — לטלוויזיה או למחשב</span></span><span class="ch">‹</span></button>
+   <button class="tap" onclick="adminOpen()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D4AF6A" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4" stroke-linecap="round"/></svg><span class="grow"><b>ניהול מרחוק</b><br><span class="s">דורש סיסמת הגדרות</span></span><span class="ch">‹</span></button>
+   <div class="s" style="text-align:center" id="ver"></div>
+  </section>
+ </main>
+ <nav class="tabs">
+  <button data-t="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>בית</button>
+  <button data-t="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>סטטיסטיקה</button>
+  <button data-t="alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>התראות<span class="badge hide" id="badge"></span></button>
+  <button data-t="more"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>עוד</button>
+ </nav>
+</div>
+
+<!-- שיתוף -->
+<div class="sheet hide" id="shareS" onclick="if(event.target==this)this.classList.add('hide')"><div class="card stack">
+ <div class="row"><b class="grow" style="font-size:18px">שיתוף עם עוד טלפון</b><button class="btn" onclick="$('shareS').classList.add('hide')">סגור</button></div>
+ <div class="qrbox"><div id="qr"></div></div><div class="s" style="text-align:center">סורקים במצלמה של הטלפון השני. צפייה בלבד — בלי גישה להגדרות.</div>
+ <div class="row"><button class="btn grow" onclick="shareLink()">שלח קישור</button><button class="btn grow" onclick="copyLink()">העתק</button></div></div></div>
+
+<!-- ניהול מרחוק -->
+<div class="sheet hide" id="admS" onclick="if(event.target==this)this.classList.add('hide')"><div class="card stack">
+ <div class="row"><b class="grow" style="font-size:18px">ניהול מרחוק</b><button class="btn" onclick="$('admS').classList.add('hide')">סגור</button></div>
+ <div id="admLogin" class="stack"><label class="f">סיסמת הגדרות<input id="admPw" type="password" autocomplete="current-password" onkeydown="if(event.key=='Enter')admAuth()"></label><button class="btn p" onclick="admAuth()">כניסה</button></div>
+ <div id="admBody" class="hide stack">
+  <div class="card stack" style="background:var(--card2)"><b>תיקון המספר</b><div class="row"><button class="btn grow" onclick="admCmd('add',{v:-1})">−1</button><button class="btn grow" onclick="admCmd('add',{v:1})">+1</button>
+   <input id="admOcc" type="number" inputmode="numeric" placeholder="מספר" style="width:110px"><button class="btn" onclick="admSetOcc()">קבע</button></div></div>
+  <div class="g2"><label class="f">מכסה<input id="aCap" type="number" inputmode="numeric"></label><label class="f">אזהרה מעל %<input id="aWarn" type="number" inputmode="numeric"></label>
+   <label class="f">שעת איפוס לילי<input id="aReset" type="time"></label><label class="f">תזכורת כל (דקות)<input id="aRmd" type="number" inputmode="numeric"></label></div>
+  <button class="tg" data-a="alp"><span class="grow">התראה לטלפונים</span><span class="sw"></span></button>
+  <button class="tg" data-a="ald"><span class="grow">מסך התצוגה מציג ״המקום מלא״</span><span class="sw"></span></button>
+  <button class="tg" data-a="sim"><span class="grow">מצב סימולציה</span><span class="sw"></span></button>
+  <button class="btn p w" onclick="admSave()">שמור הגדרות</button>
+  <div class="card stack" style="background:var(--card2)"><b>מצלמות</b><div id="admCams"></div></div>
+  <div class="card stack" style="background:var(--card2)"><b>קושחה</b><div class="s" id="admFw">—</div>
+   <div class="row"><button class="btn grow" onclick="admFwChk()">בדוק עדכון</button><button class="btn p grow hide" id="admFwGo" onclick="admFwGo()">עדכן עכשיו</button></div></div>
+  <button class="btn d w" onclick="if(confirm('לאפס את הספירה של היום? היום יישמר בהיסטוריה.'))admCmd('reset')">איפוס היום עכשיו</button>
+  <div class="s">רשת, סיסמאות וחיבור לשרת — רק ממסך הניהול באתר.</div>
+ </div><div class="s" id="admMsg" style="min-height:1.3em"></div></div></div>
+
+<div id="tv" class="hide l0" onclick="tvOff()"><div class="nm p0" id="tvS"></div><div class="s">באתר עכשיו</div><div class="n" id="tvN">—</div><div class="s" id="tvO"></div><div class="t" id="tvT"></div></div>
+<div id="toast"></div>
+
+<script>
+var VER='count v1.04';
+var $=function(i){return document.getElementById(i)};
+var KEY='cxc_sites',sites=[],cur=-1,cli=null,S=null,ST=null,AL=null,lastMsg=0,online=null,page='home',range='day',showIO=ld('io',true),cid='',admPw='',reqN=0,pend={},seenAlert=+ld('seen',0);
+var MQTT_URLS=['../mqtt.min.js','mqtt.min.js','https://cdn.jsdelivr.net/npm/mqtt@4.3.7/dist/mqtt.min.js','https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js','https://cdnjs.cloudflare.com/ajax/libs/mqtt/4.3.7/mqtt.min.js'];
+function ld(k,d){try{var v=localStorage.getItem('cxc_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
+function sv(k,v){try{localStorage.setItem('cxc_'+k,JSON.stringify(v));}catch(e){}}
+function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function fmt(n){return Number(n||0).toLocaleString('he-IL');}function pad(n){return(n<10?'0':'')+n;}
+function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on');},2800);}
+// ---------- אתרים
+function parseInv(h){var p=new URLSearchParams(String(h).replace(/^.*#/,''));var s={h:p.get('h'),p:+(p.get('p')||8443),u:p.get('u'),k:p.get('k'),n:p.get('n')||p.get('u')};return s.h&&s.u&&s.k?s:null;}
+function invUrl(s){return location.origin+location.pathname+'#h='+encodeURIComponent(s.h)+'&p='+s.p+'&u='+encodeURIComponent(s.u)+'&k='+encodeURIComponent(s.k)+'&n='+encodeURIComponent(s.n||s.u);}
+function addSite(s){var i=sites.findIndex(function(x){return x.h===s.h&&x.u===s.u;});if(i>=0){s.cats=sites[i].cats;s.push=sites[i].push;sites[i]=s;}else{sites.push(s);i=sites.length-1;}cur=i;saveSites();}
+function saveSites(){sv('sites',sites);sv('cur',cur);}
+function addPasted(id){var s=parseInv($(id||'paste').value);if(!s){toast('הקישור לא תקין');return;}addSite(s);$(id||'paste').value='';resetView();ui();connect();toast('האתר נוסף: '+s.n);}
+function pick(i){cur=+i;saveSites();resetView();ui();connect();}
+function resetView(){S=null;ST=null;AL=null;admPw='';}
+function removeSite(){if(cur<0||!confirm('להסיר את "'+sites[cur].n+'" מהטלפון?'))return;var s=sites[cur];if(s.push)pushServer('subscribe',s,{off:1});sites.splice(cur,1);cur=sites.length?0:-1;saveSites();resetView();if(cli){cli.end(true);cli=null;}ui();connect();}
+function site(){return cur>=0?sites[cur]:null;}
+function ui(){var s=site();$('noSite').classList.toggle('hide',!!s);$('app').classList.toggle('hide',!s);if(!s)return;
+ $('sel').innerHTML=sites.map(function(x,i){return '<option value="'+i+'"'+(i===cur?' selected':'')+'>'+esc(x.n)+'</option>';}).join('');
+ $('ver').textContent=VER+' · '+s.u+' · '+s.h;drawAll();pushUi();}
+// ---------- חיבור
+function needMqtt(cb){if(window.mqtt)return cb(true);var i=0;(function next(){if(window.mqtt)return cb(true);if(i>=MQTT_URLS.length)return cb(false);var e=document.createElement('script');e.src=MQTT_URLS[i++];e.onload=function(){cb(!!window.mqtt);};e.onerror=next;document.head.appendChild(e);})();}
+function setLive(){var e=$('live'),st=!cli||!cli.connected?'wait':online===false?'off':'';e.className='live '+st;e.querySelector('span').textContent=st=='wait'?'מתחבר…':st=='off'?'הלוח מנותק':'חי';}
+function connect(){if(cli){try{cli.end(true);}catch(e){}cli=null;}online=null;setLive();var s=site();if(!s)return;
+ needMqtt(function(ok){if(!ok){toast('לא הצלחתי לטעון את רכיב החיבור — בדוק אינטרנט');return;}
+  cid=s.u+'-ph-'+Math.random().toString(16).slice(2,10);
+  cli=mqtt.connect('wss://'+s.h+':'+s.p+'/mqtt',{username:s.u,password:s.k,clientId:cid,keepalive:45,reconnectPeriod:3000,connectTimeout:15000,clean:true});
+  var me=cli,base='kinet/'+s.u+'/',res=base+'res/'+cid;
+  me.on('connect',function(){if(me!==cli)return;me.subscribe(base+'out/#');me.subscribe(res);setLive();});
+  me.on('close',function(){if(me===cli)setLive();});
+  me.on('error',function(e){if(me===cli&&/auth|Not authorized|Bad username/i.test(String(e&&e.message)))toast('ההזמנה לא תקפה — סרוק שוב את ה-QR');});
+  me.on('message',function(t,m){if(me!==cli)return;var v=m.toString(),j;
+   if(t===res){try{j=JSON.parse(v);}catch(e){return;}var p=pend[j.id];if(p){delete pend[j.id];clearTimeout(p.t);p.cb(j);}return;}
+   var k=t.slice(base.length+4);
+   if(k==='online'){online=v==='1';setLive();drawHome();drawSys();return;}
+   try{j=JSON.parse(v);}catch(e){return;}
+   if(k==='count'){S=j;lastMsg=Date.now();if(j.site&&s.n!==j.site){s.n=j.site;saveSites();$('sel').options[cur]&&($('sel').options[cur].text=j.site);}drawHome();drawSys();if(!$('tv').classList.contains('hide'))drawTv();}
+   else if(k==='stats'){ST=j;drawStats();}
+   else if(k==='alerts'){AL=j;drawAlerts();}});});}
+// ---------- מסכים
+document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){tab(b.dataset.t);};});
+function tab(t){page=t;document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t==t);});['home','stats','alerts','more'].forEach(function(x){$('p-'+x).classList.toggle('hide',x!=t);});
+ $('tTitle').textContent=t=='home'?(site()?site().n:''):t=='stats'?'סטטיסטיקה':t=='alerts'?'התראות ומצב':'עוד';scrollTo(0,0);
+ if(t=='alerts'&&AL&&AL.log.length){seenAlert=AL.log[0].ts||seenAlert;sv('seen',seenAlert);drawBadge();}drawAll();}
+function drawAll(){drawHome();drawStats();drawAlerts();drawSys();}
+function lvC(l){return['#34D17A','#F5B83D','#FF5D52'][l];}
+function drawHome(){var s=S;if(page=='home')$('tTitle').textContent=site()?site().n:'';if(!s)return;var c=lvC(s.lvl),pct=s.cap?Math.round(s.occ*100/s.cap):0;
+ $('occ').textContent=s.occ;$('occ').style.color=c;$('of').textContent=s.cap?('מתוך '+s.cap+' · '+pct+'%'):'';
+ var L=$('lvl');L.textContent=s.cap?['יש מקום','כמעט מלא','חריגה מהמכסה'][s.lvl]:'';L.style.color=c;L.style.background=['#12301F','#3A2C0C','#3D1614'][s.lvl];
+ $('rg').setAttribute('stroke',c);$('rg').setAttribute('stroke-dasharray',(s.cap?Math.min(1,s.occ/s.cap)*942.5:0).toFixed(1)+' 942.5');
+ $('ioL').textContent=showIO?'הסתר כניסות ויציאות':'הצג כניסות ויציאות';$('io').classList.toggle('hide',!showIO);
+ $('hIn').textContent=fmt(s.in);$('hOut').textContent=fmt(s.out);$('hInL').textContent='+'+s.lmIn+' בדקה האחרונה';$('hOutL').textContent='−'+s.lmOut+' בדקה האחרונה';
+ $('hPeak').textContent=s.peak?(s.peak+' · '+s.peakAt):'—';var bad=s.camsN-s.camsOk;$('hCams').textContent=bad?(bad+' לא עונות · '+s.camsOk+'/'+s.camsN):(s.camsOk+'/'+s.camsN+' תקינות');$('hCamD').className='dot '+(bad?'bad':'ok');
+ var b='';if(online===false)b='<div class="ban r">הלוח לא מחובר כרגע — מוצג המצב האחרון שהתקבל.</div>';else if(s.lvl==2)b='<div class="ban r"><b>חריגה מהמכסה</b>&nbsp;— '+(s.occ-s.cap)+' מעל '+s.cap+'</div>';else if(s.sim)b='<div class="ban y">מצב סימולציה — המספרים ממצלמות וירטואליות</div>';$('ban').innerHTML=page=='home'?b:'';tick();}
+function tick(){var e=$('upd');if(!S){e.textContent='';return;}var a=Math.round((Date.now()-lastMsg)/1000);e.textContent=online===false?'':a<70?('עודכן '+(S.now?S.now.slice(0,5):'עכשיו')):('עודכן לפני '+Math.round(a/60)+' דקות');}
+setInterval(tick,10000);
+document.querySelectorAll('#rSeg button').forEach(function(b){b.onclick=function(){range=b.dataset.r;document.querySelectorAll('#rSeg button').forEach(function(x){x.classList.toggle('on',x==b);});drawStats();};});
+var WD=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+function drawStats(){var j=ST;if(!j)return;var r=range=='day'&&S?{days:1,in:S.in,out:S.out,peak:S.peak,peakAt:S.peakAt,over:S.over,overMin:j.day.overMin,hin:S.hin,hout:S.hout}:j[range],n=r.days||1;
+ $('sIn').textContent=fmt(r.in);$('sOut').textContent=fmt(r.out);$('sPeak').textContent=r.peak;$('sOver').textContent=r.over;
+ $('sInS').textContent=range=='day'?'עד עכשיו':('ממוצע '+fmt(Math.round(r.in/n))+' ליום');$('sOutS').textContent=range=='day'?'':(r.days+' ימים');$('sPeakS').textContent=r.peakAt||'';$('sOverS').textContent=r.over?(r.overMin+' דק׳ בחריגה'):'';
+ $('bT').textContent=range=='day'?'לפי שעה — היום':'ממוצע לשעה';var mx=1,b='';for(var h=0;h<24;h++)mx=Math.max(mx,r.hin[h],r.hout[h]);
+ for(h=0;h<24;h++)b+='<div class="b"><div class="p"><i style="background:#34D17A;height:'+(r.hin[h]/mx*100)+'%"></i><i style="background:#FF5D52;height:'+(r.hout[h]/mx*100)+'%"></i></div><small>'+(h%4?'':pad(h))+'</small></div>';$('bars').innerHTML=b;
+ var x=j.sum;$('xDay').textContent=x.busyDay?(x.busyDay+(x.busyDayH?' '+x.busyDayH:'')):'עוד אין מספיק ימים';$('xHour').textContent=x.busyH||'—';$('xVs').textContent=x.vsOk?((x.vsLast>=0?'+':'')+x.vsLast+'%'):'צריך שבועיים';
+ $('dT').innerHTML=j.days.length?j.days.slice(0,14).map(function(d){return '<tr><td>'+WD[d.wd].slice(0,3)+' '+d.day.slice(5).split('-').reverse().join('/')+'</td><td style="color:#34D17A">'+fmt(d.in)+'</td><td>'+d.peak+'</td><td>'+d.pa+'</td><td'+(d.over?' style="color:#F5B83D">'+d.over:'>—')+'</td></tr>';}).join(''):'<tr><td colspan="5" class="s">ימים יופיעו כאן אחרי האיפוס הלילי</td></tr>';}
+var AC={1:['#3A2C0C','#F5B83D','!'],2:['#3D1614','#FF6B61','!'],3:['#12301F','#34D17A','✓'],4:['#3D1614','#FF6B61','×'],5:['#12301F','#34D17A','✓'],6:['#1A1F2A','#B7C0CE','Σ'],7:['#3D1614','#FF6B61','!'],8:['#3D1614','#FF6B61','!'],9:['#14233A','#5AA9FF','⚡']};
+function drawAlerts(){if(!AL)return;var today=AL.log.filter(function(l){return!S||!S.day||l.day>=S.day;}).slice(0,20);
+ $('aLog').innerHTML=today.length?today.map(function(l){var c=AC[l.t]||AC[6];return '<div class="al"><span class="ic" style="background:'+c[0]+';color:'+c[1]+'">'+c[2]+'</span><div class="grow"><b>'+esc(l.title)+'</b><span class="tm">'+esc(l.time)+'</span><div class="t">'+esc(l.text)+'</div></div></div>';}).join(''):'<div class="s" style="padding:10px 0">אין התראות היום</div>';drawBadge();}
+function drawBadge(){var n=AL?AL.log.filter(function(l){return l.ts>seenAlert&&l.t!=3&&l.t!=5&&l.t!=6;}).length:0;$('badge').textContent=n>9?'9+':n;$('badge').classList.toggle('hide',!n||page=='alerts');}
+function drawSys(){var s=S,o='';var row=function(ok,n,t){return '<div class="row" style="padding:8px 0;border-bottom:1px solid #1F2530"><span class="dot '+(ok?'ok':'bad')+'"></span><span class="grow">'+esc(n)+'</span><span class="s" style="color:'+(ok?'#7FE0A8':'#FF9C94')+'">'+esc(t)+'</span></div>';};
+ o+=row(online!==false&&cli&&cli.connected,'הלוח (דרך השרת)',online===false?'מנותק':cli&&cli.connected?'מחובר':'מתחבר…');
+ if(s)(s.cams||[]).forEach(function(c){o+=row(c.ok,c.n,c.ok?(c.live?'תקינה · זמן אמת':'תקינה'):'לא עונה');});$('sys').innerHTML=o;}
+// ---------- Push
+function pushSupported(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;}
+function pushUi(){var s=site();if(!s)return;var on=!!s.push&&pushSupported()&&Notification.permission=='granted';$('pushOff').classList.toggle('hide',on);$('pushTools').classList.toggle('hide',!on);
+ $('pushIos').classList.toggle('hide',!(window.IOS&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches));
+ var cats=s.cats||'pcd';document.querySelectorAll('.tg[data-c]').forEach(function(t){t.setAttribute('aria-pressed',cats.indexOf(t.dataset.c)>=0?'true':'false');});}
+document.querySelectorAll('.tg[data-c]').forEach(function(t){t.onclick=function(){var s=site();var cats=s.cats||'pcd',c=t.dataset.c;cats=cats.indexOf(c)>=0?cats.replace(c,''):cats+c;s.cats=cats;saveSites();pushUi();if(s.push)pushServer('subscribe',s,{cats:cats});};});
+function pushBase(s){return 'https://'+s.h+':'+s.p+'/push/';}
+function pushServer(what,s,extra){return navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription();}).then(function(sub){if(!sub)throw new Error('אין מנוי');
+ var o={sub:sub.toJSON(),u:s.u,k:s.k,cats:s.cats||'pcd'};for(var x in extra)o[x]=extra[x];
+ return fetch(pushBase(s)+what,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).then(function(r){return r.json();});});}
+function u8(b){b=b.replace(/-/g,'+').replace(/_/g,'/');b+='='.repeat((4-b.length%4)%4);var r=atob(b),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a;}
+function pushOn(){var s=site();if(!pushSupported()){toast(window.IOS?'באייפון: קודם ״הוסף למסך הבית״ ופתח מהאייקון':'הדפדפן הזה לא תומך בהתראות');return;}
+ Notification.requestPermission().then(function(p){if(p!='granted')throw new Error('לא ניתן אישור להתראות — אפשר לשנות בהגדרות הטלפון');
+  return fetch(pushBase(s)+'key').then(function(r){return r.json();});}).then(function(k){
+  return navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(old){var key=u8(k.key);
+   if(old&&old.options&&old.options.applicationServerKey){var a=new Uint8Array(old.options.applicationServerKey);if(a.length==key.length&&a.every(function(v,i){return v==key[i];}))return old;return old.unsubscribe().then(function(){return null;});}
+   return old;}).then(function(old){return old||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});});});})
+ .then(function(){return pushServer('subscribe',s,{});}).then(function(r){if(!r.ok)throw new Error(r.m);s.push=1;saveSites();pushUi();toast('ההתראות פעילות בטלפון הזה');})
+ .catch(function(e){toast(e.message||'הפעלת ההתראות נכשלה');});}
+function pushTest(){pushServer('test',site(),{}).then(function(r){toast(r.ok?'נשלחה — תוך כמה שניות תופיע':r.m);}).catch(function(e){toast(e.message);});}
+function pushOff(){var s=site();pushServer('subscribe',s,{off:1}).catch(function(){}).then(function(){s.push=0;saveSites();pushUi();toast('ההתראות כובו לאתר הזה');});}
+// ---------- שיתוף
+function needQR(cb){if(window.qrcode)return cb();var e=document.createElement('script');e.src='qr.js';e.onload=cb;document.head.appendChild(e);}
+function shareOpen(){var s=site();$('shareS').classList.remove('hide');needQR(function(){var q=qrcode(0,'M');q.addData(invUrl(s));q.make();$('qr').innerHTML=q.createImgTag(5,0);});}
+function shareLink(){var s=site(),u=invUrl(s);if(navigator.share)navigator.share({title:'ספירת קהל — '+s.n,url:u}).catch(function(){});else copyLink();}
+function copyLink(){var u=invUrl(site());(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast('הקישור הועתק');},function(){prompt('העתק:',u);});}
+// ---------- ניהול מרחוק (עם סיסמת ההגדרות, דרך השרת)
+function req(a,extra,cb){if(!cli||!cli.connected){toast('אין חיבור');return;}var id='r'+(++reqN),o={a:a,pw:admPw,cid:cid,id:id};for(var x in extra)o[x]=extra[x];
+ pend[id]={cb:cb,t:setTimeout(function(){delete pend[id];cb({ok:false,m:online===false?'הלוח מנותק':'אין תשובה מהלוח'});},12000)};cli.publish('kinet/'+site().u+'/in/cmd',JSON.stringify(o));}
+function admOpen(){$('admS').classList.remove('hide');$('admLogin').classList.toggle('hide',!!admPw);$('admBody').classList.toggle('hide',!admPw);if(admPw){admLoad();admFwChk();}}
+var adminOpen=admOpen;
+function admMsg(r){$('admMsg').textContent=r.m||'';$('admMsg').style.color=r.ok===false?'#FFB3AC':'#9FF0C0';}
+function admAuth(){admPw=$('admPw').value;if(!admPw)return;admMsg({m:'בודק…'});req('auth',{},function(r){if(!r.ok){admPw='';admMsg(r);return;}$('admPw').value='';$('admLogin').classList.add('hide');$('admBody').classList.remove('hide');admMsg({m:''});admLoad();admFwChk();});}
+function admLoad(){req('cfg.get',{},function(r){if(!r.ok){admMsg(r);if(/סיסמ/.test(r.m||'')){admPw='';admOpen();}return;}var c=r.cfg;$('aCap').value=c.cap;$('aWarn').value=c.warn;$('aReset').value=c.reset;$('aRmd').value=c.rmd;
+ document.querySelectorAll('.tg[data-a]').forEach(function(t){t.setAttribute('aria-pressed',c[t.dataset.a]?'true':'false');});
+ $('admCams').innerHTML=c.cams.map(function(x,i){if(!x.en&&!x.ip)return '';return '<div class="row" style="padding:8px 0;border-bottom:1px solid #1F2530"><span class="grow">'+esc(x.name||('מצלמה '+(i+1)))+'<br><span class="s" dir="ltr">'+esc(x.ip)+'</span></span><button class="btn" onclick="admTest('+i+',this)">בדוק</button></div>';}).join('')||'<div class="s">אין מצלמות מוגדרות</div>';});}
+document.querySelectorAll('.tg[data-a]').forEach(function(t){t.onclick=function(){t.setAttribute('aria-pressed',t.getAttribute('aria-pressed')=='true'?'false':'true');};});
+function admSave(){var f={cap:$('aCap').value,warn:$('aWarn').value,reset:$('aReset').value,rmd:$('aRmd').value};document.querySelectorAll('.tg[data-a]').forEach(function(t){f[t.dataset.a]=t.getAttribute('aria-pressed')=='true'?'1':'0';});
+ admMsg({m:'שומר…'});req('cfg.set',{f:f},admMsg);}
+function admCmd(a,o){req(a,o||{},function(r){admMsg(r);toast(r.m||'');});}
+function admFwChk(){$('admFw').textContent='בודק בשרת…';req('fw.check',{},function(r){$('admFw').textContent=(r.cur?'בלוח: '+r.cur+(r.avail?' · בשרת: '+r.avail:'')+' — ':'')+(r.m||'');$('admFwGo').classList.toggle('hide',!r.newer);});}
+function admFwGo(){if(!confirm('לעדכן את הלוח? הספירה תיעצר לכדקה.'))return;$('admFwGo').classList.add('hide');req('fw.update',{},function(r){$('admFw').textContent=r.m||'';admMsg(r);});}
+function admSetOcc(){var v=$('admOcc').value;if(v===''||isNaN(+v)){toast('הקלד מספר');return;}admCmd('set',{v:+v});$('admOcc').value='';}
+function admTest(i,b){b.disabled=true;admMsg({m:'בודק…'});req('cam.test',{i:i},function(r){b.disabled=false;admMsg(r);});}
+// ---------- מסך תצוגה
+function tvOn(){$('tv').classList.remove('hide');try{document.documentElement.requestFullscreen();}catch(e){}if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(function(){});drawTv();}
+function tvOff(){$('tv').classList.add('hide');try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}}
+var NF=['Heebo,system-ui,"Segoe UI",Arial,sans-serif','Arial,sans-serif','David,"David Libre","Times New Roman",serif','Tahoma,Arial,sans-serif','"Times New Roman",Times,serif','"Arial Black","Segoe UI Black",Arial,sans-serif','"Courier New",monospace','"Segoe UI",system-ui,Arial,sans-serif'];
+function nmStyle(el,s){var p=+s.np||0;el.className='nm p'+p;el.style.fontFamily=NF[+s.nf||0];el.style.fontSize=((+s.ns||34)/10)+'vmin';el.style.fontWeight=s.nb?'800':'400';
+ var host=el.parentNode,first=host.querySelector('.s');if(p==3){if(el.nextSibling!==first)host.insertBefore(el,first);}}
+function drawTv(){var s=S;if(!s)return;var l=s.dispFull?s.lvl:Math.min(1,s.lvl);$('tv').className='l'+l;$('tvN').textContent=s.occ;$('tvN').style.color=['#4BF59A','#FFD54A','#FF6B5E'][l];$('tvS').textContent=s.site;nmStyle($('tvS'),s);$('tvO').textContent=s.cap?('מתוך '+s.cap):'';$('tvT').textContent=s.cap?['ברוכים הבאים — יש מקום','כמעט מלא','המקום מלא — נא להמתין'][l]:'';}
+// ---------- התחלה
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&cli&&!cli.connected)connect();});
+sites=ld('sites',[]);cur=+ld('cur',0);if(cur>=sites.length)cur=sites.length?0:-1;
+var inv=parseInv(location.hash);if(inv){addSite(inv);if(!window.IOS)history.replaceState(null,'',location.pathname+location.search);toast('האתר נוסף: '+inv.n);}
+ui();connect();var hp=/[?&]p=(\w+)/.exec(location.search);tab(hp&&['stats','alerts','more'].indexOf(hp[1])>=0?hp[1]:'home');if(/[?&]tv\b/.test(location.search))tvOn();
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(function(){});
+ navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.open==='alerts')tab('alerts');});}
+</script></body></html>
